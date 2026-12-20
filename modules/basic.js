@@ -16,15 +16,15 @@
     if (xv && CMU.xl) { var xd = ctx.el('div', 'xlvbox', CMU.xl.mini(xv)); if (ctx.side) { var sx = ctx.side(); sx.classList.add('xlvside'); sx.appendChild(xd); } else w.appendChild(xd); }
     var g = ctx.pick(t.graph);
     if (g && !t.code) { var gd = ctx.el('div', 'pygraph', CMU.graph(g, [], ctx.pick(t.cap))); if (ctx.side) { var sd = ctx.side(); sd.classList.add('pyside'); sd.appendChild(gd); } else w.appendChild(gd); return; }
-    /* несколько программ для сравнения — отдельные окна друг под другом, с подписями */
+    /* несколько программ для сравнения: под вопросом окна рядом (слева, справа) с подписями, варианты ответов — ниже */
     var cs = ctx.pick(t.codes);
-    if (Array.isArray(cs) && CMU.py) { var box = ctx.side ? ctx.side() : w; box.classList.add('codes2');
-      cs.forEach(function (x) { box.appendChild(ctx.el('div', 'codelbl', esc(x.label))); var cv = CMU.py.view(x.lines, x.file || 'main.py'); cv.classList.add('codewin'); box.appendChild(cv); }); return; }
+    if (Array.isArray(cs) && CMU.py) { var row = ctx.el('div', 'codes2'); w.appendChild(row);
+      cs.forEach(function (x) { var col = ctx.el('div', 'codecol'); col.appendChild(ctx.el('div', 'codelbl', esc(x.label))); var cv = CMU.py.view(x.lines, x.file || 'main.py'); cv.classList.add('codewin'); col.appendChild(cv); row.appendChild(col); }); return; }
     var c = ctx.pick(t.code); if (!c) return;
     if (Array.isArray(c) && CMU.py) { var v = CMU.py.view(c, ctx.pick(t.file) || 'main.py'); if (ctx.side) ctx.side().appendChild(v); else w.appendChild(v); return; }
     w.insertBefore(ctx.el('pre', 'mono', esc(c)), w.firstChild.nextSibling);
   }
-  function wantsSide(t, pick) { return Array.isArray(pick(t.code)) || Array.isArray(pick(t.codes)) || !!pick(t.graph) || !!pick(t.xlv) || !!pick(t.pic); }
+  function wantsSide(t, pick) { return Array.isArray(pick(t.code)) || !!pick(t.graph) || !!pick(t.xlv) || !!pick(t.pic); }
   function codeText(c) { return Array.isArray(c) ? c.join('\n') : c; }
   /* ---- выбор ответа / найди ошибку ---- */
   function choiceRender(t, w, ctx) {
@@ -237,7 +237,7 @@
 
   /* ---- несколько верных ответов: можно выбрать ровно столько, сколько верных; 1 балл за каждый верный выбор ---- */
   T.multi = {
-    wantsSide: function (t) { return !!t.code || !!t.codes || !!t.graph || !!t.xlv || !!t.pic; },
+    wantsSide: function (t) { return !!t.code || !!t.graph || !!t.xlv || !!t.pic; },
     render: function (t, w, ctx) {
       codeBlock(t, w, ctx);
       var O = ctx.pick(t.o), K = ctx.pick(t.k), n = K.length, ord = O.map(function (x, j) { return j; });

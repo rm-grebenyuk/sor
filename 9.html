@@ -357,9 +357,18 @@ body.sorOn .sorwrap .ref .side{padding:0;border:0;background:none}body.sorOn .st
 .sorinfo .sgr{line-height:1.4;padding-left:18px;margin:0}.sorinfo .sgr li{margin:2px 0}.sorinfo #sgGo{margin-top:12px;font-size:16px;padding:10px 26px}
 
 /* две программы для сравнения: окна друг под другом с подписями */
-.codes2 .codelbl{flex:0 0 auto;font-weight:700;color:#3730a3;font-size:15px;margin:2px 0 4px}.codes2 .codelbl~.codelbl{margin-top:12px}
-.codes2 .codewin{flex:1 1 0;min-height:0}
-body.remote .codes2 .codewin{flex:0 0 auto}
+.codes2{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:16px;margin:6px 0 8px}
+.codes2 .codecol{display:flex;flex-direction:column;min-width:0}
+.codes2 .codelbl{font-weight:700;color:#3730a3;font-size:15px;margin:0 0 4px}
+.codes2 .codewin{margin:0;height:auto;flex:0 0 auto}.codes2 .codewin .ebody{font-size:14.5px;line-height:1.35}
+.codes2~.opts{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+.codes2~.opts .opt{min-height:0;padding:6px 12px}
+.codes2 .codewin .mb{display:none}
+.task.step:has(.codes2) .qt .qsub{margin-top:1px}
+.task.step:has(.codes2) .qt{margin-bottom:2px}
+.task.step:has(.codes2) .qt .res:empty{display:none}
+@media (max-height:740px){body .codes2 .codewin .ebody{font-size:13px;line-height:1.28}.codes2~.opts .opt{padding:4px 12px;font-size:14px}.codes2 .codelbl{font-size:14px;margin-bottom:2px}.codes2{margin:4px 0 6px}}
+@media (max-width:700px){.codes2{grid-template-columns:minmax(0,1fr)}.codes2~.opts{grid-template-columns:minmax(0,1fr)!important}}
 /* соответствие с кодом: вопрос во всю ширину, ниже слева пары, справа окно кода */
 .mcrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
 .mcrow .mcl{min-width:0}.mcrow .mcv{margin:0;min-height:0;height:auto}
