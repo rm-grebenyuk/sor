@@ -356,6 +356,21 @@ body.sorOn .sorwrap .ref .side{padding:0;border:0;background:none}body.sorOn .st
 .sorinfo .sg3 p{margin:0 0 6px}.sorinfo .sg3 ul{line-height:1.4}.sorinfo .sgct{font-size:13px}.sorinfo .sgct td,.sorinfo .sgct th{padding:3px 5px}
 .sorinfo .sgr{line-height:1.4;padding-left:18px;margin:0}.sorinfo .sgr li{margin:2px 0}.sorinfo #sgGo{margin-top:12px;font-size:16px;padding:10px 26px}
 
+/* просмотр вопроса после сдачи */
+.scl2.clk span{cursor:pointer;transition:transform .12s,box-shadow .12s}.scl2.clk span:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(67,56,202,.18)}
+.sgpeek{font-size:13px;color:#6b7280;text-align:center;margin:-4px 0 8px}
+.peekov{position:fixed;inset:0;z-index:9000;background:rgba(17,24,39,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.peek{background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(17,24,39,.3);width:min(1200px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.peekh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #eef0f6}.peekh b{font-size:18px;color:#1f2937}
+.peekh .pk{font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px}.pk.y{background:#ecfdf5;color:#047857}.pk.p{background:#fffbeb;color:#b45309}.pk.n{background:#fef2f2;color:#b91c1c}
+.peekx{margin-left:auto;width:36px;height:36px;border-radius:999px;border:1px solid #e2e4f0;background:#fff;font-size:16px;cursor:pointer;color:#4b5563}.peekx:hover{background:#eef0ff;color:#4338ca}
+.peekb{overflow:auto;padding:16px 18px}
+.peekg{display:block}.peekg.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.peekb .task.step{display:block!important;position:static!important;height:auto!important;opacity:1!important;visibility:visible!important;pointer-events:none;border:0;box-shadow:none;padding:0}
+.peekb .side{display:flex!important;flex-direction:column;gap:10px;height:auto!important;position:static!important;pointer-events:none}
+.peekb .pyw{display:block!important}.peekb .parsons{min-height:0}
+.peekb .idlew{height:auto!important;max-height:none!important;flex:0 0 auto!important}.peekb .idlew .ebody{flex:0 0 auto}
+@media (max-width:760px){.peekg.two{grid-template-columns:minmax(0,1fr)}.peekov{padding:8px}.peekb{padding:12px}}
 /* две программы для сравнения: окна друг под другом с подписями */
 .codes2{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:16px;margin:6px 0 8px}
 .codes2 .codecol{display:flex;flex-direction:column;min-width:0}
@@ -826,7 +841,7 @@ var CMU = (function () {
       if (items.length) S.snap[i].items = items;
       if (codes.length) { S.snap[i].codes = codes; if (crit.length) S.snap[i].crit = crit; }
       if (!items.length && !codes.length && crit.length) { S.snap[i].codes = [{ title: st.title, code: answers.join('\n'), got: '' }]; S.snap[i].crit = crit; }
-      if (st.sor) { sorRes.score = p; sorRes.max = st.max; sorRes.auto = !!auto; if (auto && SORO && SORO.autoLeave) sorRes.autoLeave = true; S.snap[i].sor = sorRes; sorDone(i, true); }
+      if (st.sor) { st._live = list; sorRes.score = p; sorRes.max = st.max; sorRes.auto = !!auto; if (auto && SORO && SORO.autoLeave) sorRes.autoLeave = true; S.snap[i].sor = sorRes; sorDone(i, true); }
       $('st' + i).classList.add('done'); sb.textContent = 'Сдано';
       var star = bonus ? ' + ★' : '';
       $('p' + i).textContent = (st.free ? 'верно ' : '') + p + ' / ' + st.max + star; $('sm' + i).textContent = st.free ? 'Верно: ' + p + ' из ' + st.max + ' (этап без баллов — в оценку не входит).' : 'Баллы этапа: ' + p + ' из ' + st.max + (bonus ? ' · ★ бонус +' + bonus : '');
@@ -1236,11 +1251,35 @@ var CMU = (function () {
     var last = nextAct(i) >= api.L.stages.length;
     box.innerHTML = '<div class="sgt">' + esc(kind) + ' сдан' + (r.auto ? (r.autoLeave ? ' — после ' + leaveMax() + ' уходов со страницы работа сдана автоматически' : ' — время вышло, работа сдана автоматически') : '') + '</div><div class="sgm">' + esc(P.title || '') + '</div>' +
       '<div class="sbig">' + r.score + '<span> из ' + r.max + ' баллов</span></div>' +
-      '<div class="scl2">' + r.cells.map(function (x, q) { var k = x[0] === x[1] ? 'y' : x[0] ? 'p' : 'n'; return '<span class="' + k + '"><b>' + (q + 1) + '</b><i>' + (k === 'y' ? '✓' : k === 'p' ? x[0] + '/' + x[1] : '✗') + '</i></span>'; }).join('') + '</div>' +
+      '<div class="scl2' + (st._live ? ' clk' : '') + '">' + r.cells.map(function (x, q) { var k = x[0] === x[1] ? 'y' : x[0] ? 'p' : 'n'; return '<span class="' + k + '" data-q="' + q + '"' + (st._live ? ' title="Посмотреть вопрос и свой ответ"' : '') + '><b>' + (q + 1) + '</b><i>' + (k === 'y' ? '✓' : k === 'p' ? x[0] + '/' + x[1] : '✗') + '</i></span>'; }).join('') + '</div>' +
       '<div class="sgmsg" id="sorSt' + i + '"></div><div class="sgb"><button class="pill gh hidden" id="sorRe' + i + '" type="button">Отправить ещё раз</button><button class="pill" id="sorNx' + i + '" type="button">' + (last ? 'Перейти к итогу →' : 'Далее: этап ' + (nextAct(i) + 1) + ' →') + '</button></div>';
     $('sorNx' + i).onclick = function () { go(nextAct(i)); };
     $('sorRe' + i).onclick = function () { sorSend(i); };
+    if (st._live) box.querySelector('.scl2').onclick = function (e) { var c = e.target.closest('span[data-q]'); if (c) sorPeek(i, +c.dataset.q); };
+    if (st._live) box.querySelector('.scl2').insertAdjacentHTML('afterend', '<div class="sgpeek">Нажмите на номер, чтобы посмотреть вопрос и свой ответ</div>');
     if (r.sent) $('sorSt' + i).textContent = '✓ Результат записан в таблицу ' + kind + '.'; else sorSend(i);
+  }
+  /* просмотр вопроса и ответа ученика после сдачи: копия задания (с окнами кода), только чтение, без верного ответа */
+  function sorPeek(i, q) {
+    var st = api.L.stages[i], t = st._live && st._live[q], r = S.snap[i] && S.snap[i].sor; if (!t || !r) return;
+    var x = r.cells[q] || [0, 0], k = x[0] === x[1] ? 'y' : x[0] ? 'p' : 'n';
+    var ov = el('div', 'peekov'), card = el('div', 'peek'), body = el('div', 'peekb');
+    card.innerHTML = '<div class="peekh"><b>Вопрос ' + (q + 1) + '</b><span class="pk ' + k + '">' + (k === 'y' ? '✓ ' : k === 'p' ? '' : '✗ ') + x[0] + ' из ' + x[1] + ' б.</span><button type="button" class="peekx" title="Закрыть (Esc)">✕</button></div>';
+    function copy(src) {
+      var c = src.cloneNode(true), a = src.querySelectorAll('input,select,textarea'), b = c.querySelectorAll('input,select,textarea');
+      for (var n = 0; n < a.length; n++) { if (b[n].tagName === 'SELECT') b[n].selectedIndex = a[n].selectedIndex; else if (a[n].type === 'checkbox' || a[n].type === 'radio') b[n].checked = a[n].checked; else b[n].value = a[n].value; b[n].disabled = true; }
+      c.classList.remove('scr-off', 'hidden'); c.removeAttribute('id');
+      c.querySelectorAll('.pyctl,.pyhint,.spool,.srs,.shint,.peekx,.idlew.sh').forEach(function (z) { z.remove(); }); c.querySelectorAll('button').forEach(function (z) { z.disabled = true; });
+      return c;
+    }
+    var sides = Array.prototype.slice.call(document.querySelectorAll('.side[data-for="' + t.wrap.id + '"]'));
+    var grid = el('div', 'peekg' + (sides.length ? ' two' : ''));
+    if (sides.length) { var sc = el('div', 'peeks'); sides.forEach(function (sd) { sc.appendChild(copy(sd)); }); grid.appendChild(sc); }
+    grid.appendChild(copy(t.wrap)); body.appendChild(grid); card.appendChild(body); ov.appendChild(card); document.body.appendChild(ov);
+    function close() { ov.remove(); document.removeEventListener('keydown', key, true); }
+    function key(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }
+    document.addEventListener('keydown', key, true);
+    ov.onclick = function (e) { if (e.target === ov) close(); }; card.querySelector('.peekx').onclick = close;
   }
   function sorSend(i) {
     var r = S.snap[i].sor, P = api.L.sor, kind = kindOf(), st = $('sorSt' + i), re = $('sorRe' + i), o = SORO || sorLoad();
