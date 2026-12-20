@@ -16,11 +16,15 @@
     if (xv && CMU.xl) { var xd = ctx.el('div', 'xlvbox', CMU.xl.mini(xv)); if (ctx.side) { var sx = ctx.side(); sx.classList.add('xlvside'); sx.appendChild(xd); } else w.appendChild(xd); }
     var g = ctx.pick(t.graph);
     if (g && !t.code) { var gd = ctx.el('div', 'pygraph', CMU.graph(g, [], ctx.pick(t.cap))); if (ctx.side) { var sd = ctx.side(); sd.classList.add('pyside'); sd.appendChild(gd); } else w.appendChild(gd); return; }
+    /* несколько программ для сравнения — отдельные окна друг под другом, с подписями */
+    var cs = ctx.pick(t.codes);
+    if (Array.isArray(cs) && CMU.py) { var box = ctx.side ? ctx.side() : w; box.classList.add('codes2');
+      cs.forEach(function (x) { box.appendChild(ctx.el('div', 'codelbl', esc(x.label))); var cv = CMU.py.view(x.lines, x.file || 'main.py'); cv.classList.add('codewin'); box.appendChild(cv); }); return; }
     var c = ctx.pick(t.code); if (!c) return;
     if (Array.isArray(c) && CMU.py) { var v = CMU.py.view(c, ctx.pick(t.file) || 'main.py'); if (ctx.side) ctx.side().appendChild(v); else w.appendChild(v); return; }
     w.insertBefore(ctx.el('pre', 'mono', esc(c)), w.firstChild.nextSibling);
   }
-  function wantsSide(t, pick) { return Array.isArray(pick(t.code)) || !!pick(t.graph) || !!pick(t.xlv) || !!pick(t.pic); }
+  function wantsSide(t, pick) { return Array.isArray(pick(t.code)) || Array.isArray(pick(t.codes)) || !!pick(t.graph) || !!pick(t.xlv) || !!pick(t.pic); }
   function codeText(c) { return Array.isArray(c) ? c.join('\n') : c; }
   /* ---- выбор ответа / найди ошибку ---- */
   function choiceRender(t, w, ctx) {
@@ -198,9 +202,12 @@
 
   /* ---- соответствие «термин — определение» (балл, если все пары верны) ---- */
   T.match = {
-    wantsSide: function (t, pick) { return !!pick(t.leftHtml) || !!pick(t.xlv) || Array.isArray(pick(t.code)); },
+    wantsSide: function (t, pick) { return !!pick(t.leftHtml) || !!pick(t.xlv); },
     render: function (t, w, ctx) {
-      if (ctx.pick(t.xlv) || ctx.pick(t.code)) codeBlock(t, w, ctx);
+      if (ctx.pick(t.xlv)) codeBlock(t, w, ctx);
+      /* код к соответствию: вопрос во всю ширину, ниже слева — пары, справа — окно кода */
+      var mc = ctx.pick(t.code), mrow = null;
+      if (Array.isArray(mc) && CMU.py) { mrow = ctx.el('div', 'mcrow'); w.appendChild(mrow); }
       var lh = ctx.pick(t.leftHtml); if (lh) { if (ctx.side) { var sd = ctx.side(); sd.classList.add('pyside'); sd.insertAdjacentHTML('beforeend', '<div class="leftbox">' + lh + '</div>'); } else w.insertAdjacentHTML('beforeend', lh); }
       var L = ctx.pick(t.left), R = ctx.pick(t.right), inst = { sels: [] }, box = ctx.el('div', '', '');
       box.style.cssText = 'display:grid;grid-template-columns:' + (t.rightW ? 'minmax(0,1fr) ' + t.rightW + 'px' : 'minmax(120px,auto) 1fr') + ';gap:8px 12px;align-items:center';
@@ -209,7 +216,8 @@
         var s = ctx.el('select', 'match', '<option value="">— выберите —</option>' + R.map(function (r, j) { return '<option value="' + j + '">' + esc(r) + '</option>'; }).join(''));
         inst.sels.push(s); box.appendChild(s);
       });
-      w.appendChild(box);
+      if (mrow) { var ml = ctx.el('div', 'mcl'); ml.appendChild(box); mrow.appendChild(ml); var mv = CMU.py.view(mc, ctx.pick(t.file) || 'main.py'); mv.classList.add('mcv'); mrow.appendChild(mv); }
+      else w.appendChild(box);
       inst.empty = function () { return inst.sels.some(function (s) { return s.value === ''; }); };
       inst.lock = function () { inst.sels.forEach(function (s) { s.disabled = true; }); };
       inst.state = function () { return inst.sels.map(function (s) { return s.value; }); };
@@ -229,7 +237,7 @@
 
   /* ---- несколько верных ответов: можно выбрать ровно столько, сколько верных; 1 балл за каждый верный выбор ---- */
   T.multi = {
-    wantsSide: function (t) { return !!t.code || !!t.graph || !!t.xlv || !!t.pic; },
+    wantsSide: function (t) { return !!t.code || !!t.codes || !!t.graph || !!t.xlv || !!t.pic; },
     render: function (t, w, ctx) {
       codeBlock(t, w, ctx);
       var O = ctx.pick(t.o), K = ctx.pick(t.k), n = K.length, ord = O.map(function (x, j) { return j; });
