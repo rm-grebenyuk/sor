@@ -789,7 +789,7 @@ var CMU = (function () {
       if (items.length) S.snap[i].items = items;
       if (codes.length) { S.snap[i].codes = codes; if (crit.length) S.snap[i].crit = crit; }
       if (!items.length && !codes.length && crit.length) { S.snap[i].codes = [{ title: st.title, code: answers.join('\n'), got: '' }]; S.snap[i].crit = crit; }
-      if (st.sor) { sorRes.score = p; sorRes.max = st.max; sorRes.auto = !!auto; S.snap[i].sor = sorRes; sorDone(i, true); }
+      if (st.sor) { sorRes.score = p; sorRes.max = st.max; sorRes.auto = !!auto; if (auto && SORO && SORO.autoLeave) sorRes.autoLeave = true; S.snap[i].sor = sorRes; sorDone(i, true); }
       $('st' + i).classList.add('done'); sb.textContent = 'Сдано';
       var star = bonus ? ' + ★' : '';
       $('p' + i).textContent = (st.free ? 'верно ' : '') + p + ' / ' + st.max + star; $('sm' + i).textContent = st.free ? 'Верно: ' + p + ' из ' + st.max + ' (этап без баллов — в оценку не входит).' : 'Баллы этапа: ' + p + ' из ' + st.max + (bonus ? ' · ★ бонус +' + bonus : '');
@@ -1015,7 +1015,7 @@ var CMU = (function () {
       (P.goals ? '<div class="sgh">Цели обучения</div><ul class="sgg">' + li(P.goals.map(function (x) { var m = String(x).match(/^(\S+)\s+(.*)$/); return m ? '<span class="code">' + esc(m[1]) + '</span>' + esc(m[2]) : esc(x); })) + '</ul>' : '') +
       (P.levels ? '<div class="sgh">Уровни мыслительных навыков</div><p>' + esc(P.levels) + '</p>' : '') + '</div>' +
       '<div>' + (crit ? '<div class="sgh">Критерии оценивания</div><table class="sgct"><tr><th></th><th>Обучающийся</th><th>Баллы</th></tr>' + crit + '</table>' : '') + '</div><div>' +
-      '<div class="sgh">Правила</div><ol class="sgr">' + li([REMOTE ? 'Не уходите со страницы: каждый уход (другое приложение, вкладка, сворачивание) фиксируется, учитель увидит число уходов.' : 'Работа выполняется в <b>полноэкранном режиме</b>. При выходе из него работа блокируется, пока вы не вернётесь, — время при этом идёт, а выход фиксируется.',
+      '<div class="sgh">Правила</div><ol class="sgr">' + li([REMOTE ? 'Не уходите со страницы: каждый уход (другое приложение или вкладка, свайп, блокировка экрана) фиксируется. <b>После ' + leaveMax() + '-го ухода работа сдаётся автоматически</b> с теми ответами, что уже даны.' : 'Работа выполняется в <b>полноэкранном режиме</b>. При выходе из него работа блокируется, пока вы не вернётесь, — время при этом идёт, а выход фиксируется. <b>После ' + leaveMax() + '-го выхода или ухода со страницы работа сдаётся автоматически.</b>',
         'Задания идут вперемешку, у каждого свой порядок. Переходить между заданиями можно по номерам вверху.',
         'Таймер — вверху страницы. Когда время выйдет, работа сдастся сама.',
         'Есть <b>калькулятор и черновик</b> — кнопка вверху страницы. Черновик не проверяется.',
@@ -1095,7 +1095,7 @@ var CMU = (function () {
   function fsCheck() {
     if (SORI < 0) { FSL = false; $('sorLock').classList.add('hidden'); return; }
     var bad = !TPC && !isFs();
-    if (bad && !FSL && SORO) { FSL = true; SORO.leaves = (SORO.leaves || 0) + 1; SORO.lastLeave = Date.now(); sorSave(SORO); sorAlarm('Выход из полноэкранного режима зафиксирован', 'Работа заблокирована до возврата.'); }
+    if (bad && !FSL && SORO) { FSL = true; SORO.leaves = (SORO.leaves || 0) + 1; SORO.lastLeave = Date.now(); sorSave(SORO); if (!leaveLimit('Выход из полноэкранного режима зафиксирован')) sorAlarm('Выход из полноэкранного режима зафиксирован', 'Работа заблокирована до возврата. ' + leftWord()); }
     if (!bad) FSL = false;
     $('sorLock').classList.toggle('hidden', !bad);
     if (bad) $('sorLockN').textContent = SORO ? SORO.leaves : '';
@@ -1141,7 +1141,17 @@ var CMU = (function () {
   function sorLeave() {
     if (TPC || SORI < 0 || !SORO || api._dlg) return; var t = Date.now(); if (t - (SORO.lastLeave || 0) < 2000) return;
     SORO.lastLeave = t; SORO.leaves = (SORO.leaves || 0) + 1; sorSave(SORO);
-    sorAlarm(Date.now() - ALT_T < 1500 ? 'Переключение окон (Alt + Tab) зафиксировано' : 'Уход со страницы зафиксирован', 'Всего уходов: ' + SORO.leaves + '. Учитель увидит это в результатах.');
+    var ttl = Date.now() - ALT_T < 1500 ? 'Переключение окон (Alt + Tab) зафиксировано' : 'Уход со страницы зафиксирован';
+    if (!leaveLimit(ttl)) sorAlarm(ttl, 'Уходов: ' + SORO.leaves + '. ' + leftWord());
+  }
+  /* автосдача: после LEAVE_MAX-го ухода со страницы (свайп, другое приложение/вкладка, блокировка экрана, выход из полноэкранного режима) СОР сдаётся сам */
+  function leaveMax() { return +((api.L && api.L.sor && api.L.sor.leaveMax) || C.SOR_LEAVE_MAX || 3); }
+  function leftWord() { var r = leaveMax() - (SORO.leaves || 0); return r === 1 ? 'Следующий уход — и работа будет сдана автоматически.' : 'До автоматической сдачи осталось уходов: ' + r + '.'; }
+  function leaveLimit(ttl) {
+    if (!SORO || SORI < 0 || (SORO.leaves || 0) < leaveMax()) return false;
+    var i = SORI; SORO.autoLeave = true; sorSave(SORO); sorKeep();
+    sorAlarm(ttl, 'Это ' + SORO.leaves + '-й уход — работа сдана автоматически.');
+    setTimeout(function () { submitStage(i, true); }, 30); return true;
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) sorLeave(); });
   /* во время СОР: без копирования, вставки, контекстного меню, печати, исходного кода и инструментов разработчика */
@@ -1187,7 +1197,7 @@ var CMU = (function () {
     for (var c = 0; c < (P.crit || []).length; c++) r.crit[c] = r.crit[c] || 0;
     var box = st._sum || (st._sum = el('div', 'sorgate sorsum')); st._body.appendChild(box);
     var last = nextAct(i) >= api.L.stages.length;
-    box.innerHTML = '<div class="sgt">' + esc(kind) + ' сдан' + (r.auto ? ' — время вышло, работа сдана автоматически' : '') + '</div><div class="sgm">' + esc(P.title || '') + '</div>' +
+    box.innerHTML = '<div class="sgt">' + esc(kind) + ' сдан' + (r.auto ? (r.autoLeave ? ' — после ' + leaveMax() + ' уходов со страницы работа сдана автоматически' : ' — время вышло, работа сдана автоматически') : '') + '</div><div class="sgm">' + esc(P.title || '') + '</div>' +
       '<div class="sbig">' + r.score + '<span> из ' + r.max + ' баллов</span></div>' +
       '<div class="scl2">' + r.cells.map(function (x, q) { var k = x[0] === x[1] ? 'y' : x[0] ? 'p' : 'n'; return '<span class="' + k + '"><b>' + (q + 1) + '</b><i>' + (k === 'y' ? '✓' : k === 'p' ? x[0] + '/' + x[1] : '✗') + '</i></span>'; }).join('') + '</div>' +
       '<div class="sgmsg" id="sorSt' + i + '"></div><div class="sgb"><button class="pill gh hidden" id="sorRe' + i + '" type="button">Отправить ещё раз</button><button class="pill" id="sorNx' + i + '" type="button">' + (last ? 'Перейти к итогу →' : 'Далее: этап ' + (nextAct(i) + 1) + ' →') + '</button></div>';
@@ -1198,7 +1208,7 @@ var CMU = (function () {
   function sorSend(i) {
     var r = S.snap[i].sor, P = api.L.sor, kind = kindOf(), st = $('sorSt' + i), re = $('sorRe' + i), o = SORO || sorLoad();
     var used = o.start ? Math.min(Date.now(), o.start + (o.min + (o.extra || 0)) * 60000) - o.start : 0;
-    var pl = { id: P.id, cls: S.cls, fio: S.name, correct: r.correct, score: r.score, max: r.max, crit: r.crit, leaves: o.leaves || 0, time: r.time || (r.time = mmss(used)), auto: r.auto, variant: (api.L.stages[i]._isOop ? 'ООП' : api.L.variants ? S.V + 1 : '') + (REMOTE ? ' · дом' : ''), items: r.items };
+    var pl = { id: P.id, cls: S.cls, fio: S.name, correct: r.correct, score: r.score, max: r.max, crit: r.crit, leaves: o.leaves || 0, time: r.time || (r.time = mmss(used)), auto: r.auto, variant: (api.L.stages[i]._isOop ? 'ООП' : api.L.variants ? S.V + 1 : '') + (REMOTE ? ' · дом' : '') + (r.autoLeave ? ' · автосдача по уходам (' + (o.leaves || 0) + ')' : ''), items: r.items };
     save();
     if (isTest() || C.TEST) { st.textContent = (isTest() ? 'ТЕСТОВЫЙ УЧЕНИК' : 'ПРОВЕРОЧНЫЙ РЕЖИМ') + ': в таблицу ' + kind + ' ничего не отправлено. Ушло бы: ' + r.score + ' из ' + r.max + ', по критериям ' + r.crit.join(' / ') + ', уходов ' + pl.leaves + ', время ' + pl.time + '.'; return; }
     st.textContent = 'Отправляю результат учителю…'; re.classList.add('hidden');
