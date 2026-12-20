@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Цифровой маршрут урока</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1e1b4b;--muted:#6b6b85;--line:#e4e4ef;--pri:#4338ca;--pri2:#eef0fb;--acc:#f5a524;--acc2:#fdf1d8;--ok:#15803d;--ok2:#e7f6ec;--bad:#b42318;--bad2:#fdecea;--sh:0 1px 2px rgba(30,27,75,.06),0 6px 18px rgba(30,27,75,.06)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:rgba(246,247,251,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1200px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--pri);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{display:inline-block;width:22px;height:22px;border-radius:7px;background:var(--pri);position:relative}
+.brand i:after{content:"";position:absolute;left:5px;top:5px;width:12px;height:12px;border:2px solid #fff;border-radius:50%;border-right-color:var(--acc)}
+.ltitle{flex:1;min-width:80px;max-width:380px;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltitle b{color:var(--ink)}
+.prog{display:flex;gap:6px}
+.prog span{min-width:34px;text-align:center;border-radius:999px;padding:3px 10px;font-size:13px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.prog span.on{border-color:var(--pri);color:var(--pri);font-weight:600}
+.prog span.dn{background:var(--pri);border-color:var(--pri);color:#fff}
+.score{font-weight:700;color:var(--pri);white-space:nowrap}
+main{max-width:1200px;margin:0 auto;padding:18px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:20px 22px;margin:0 0 18px;position:relative}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:180px;flex:1}
+.fld label{font-size:13px;color:var(--muted)}
+select,input.inp,textarea.inp{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+select:focus,input.inp:focus,textarea.inp:focus{outline:2px solid #c7d2fe;border-color:var(--pri)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;border:1px solid var(--pri);background:var(--pri);color:#fff;cursor:pointer;transition:transform .08s,box-shadow .15s}
+.pill:hover{box-shadow:0 4px 14px rgba(67,56,202,.25)}
+.pill:active{transform:scale(.98)}
+.pill.gh{background:#fff;color:var(--pri)}
+.pill.ac{background:var(--acc);border-color:var(--acc);color:#3b2600}
+.pill[disabled]{opacity:.5;cursor:default;box-shadow:none}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;background:var(--pri2);color:#3730a3;font-weight:600}
+.badge.a{background:var(--acc2);color:#7a4b00}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+.stage .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.stage .num{font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.stage .pts{margin-left:auto;font-weight:700;color:var(--pri)}
+.stage .intro{color:var(--muted);margin:0 0 12px}
+.stage.locked>.body{filter:blur(3px);pointer-events:none;user-select:none;opacity:.6}
+.stage.done>.body{opacity:.92}
+.lockov{display:none;position:absolute;inset:60px 20px 20px;align-items:center;justify-content:center;z-index:2}
+.stage.locked .lockov{display:flex}
+.lockov div{background:#fff;border:1px solid var(--line);box-shadow:var(--sh);border-radius:14px;padding:12px 18px;color:var(--muted);text-align:center}
+.lockov b{display:block;color:var(--ink)}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;background:#fff}
+.task .qt{font-weight:600;margin:0 0 10px}
+.qn{font-weight:400;font-size:.72em;color:var(--muted);white-space:normal}
+.task.info{background:#fbfbfe;border-style:dashed}
+.adj{border-collapse:collapse;font-size:14px;margin:4px 0}.adj td,.adj th{border:1px solid var(--line);padding:4px 8px;text-align:left}.adj th{background:var(--pri2);color:#3730a3}
+.gsvg{width:100%;max-width:760px;height:auto;display:block;margin:6px auto}
+.gsvg .ed{stroke:#b8bce0;stroke-width:3}
+.gsvg .ed.cl{stroke:#dc2626;stroke-dasharray:8 7}
+.gsvg .nd rect{fill:#fff;stroke:#4338ca;stroke-width:2}
+.gsvg .nd text{font:600 17px 'Segoe UI',sans-serif;fill:#1e1b4b;text-anchor:middle;dominant-baseline:central}
+.gsvg .nd.st rect{fill:#f5a524;stroke:#b8770a}
+.gsvg .nd.vis rect{fill:#eef0fb}
+.gsvg .nd circle{fill:#4338ca}
+.gsvg .nd text.no{fill:#fff;font-size:14px}
+.gsvg .ew rect{fill:#fff7e6;stroke:#f5a524;stroke-width:1.5}
+.gsvg .ew text{font:700 15px 'Segoe UI',sans-serif;fill:#92400e;text-anchor:middle;dominant-baseline:central}
+.gsvg .nd text.lb{font:700 15px 'Segoe UI',sans-serif;fill:#4338ca}
+.dgrid{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.dgrid label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:15px;color:#1e1b4b}.dgrid input{width:110px;padding:9px 10px;border:1.5px solid #d6d9ee;border-radius:10px;font:600 17px 'Segoe UI',sans-serif;text-align:center}.dgrid input.right{border-color:#12a150;background:#e7f7ee}.dgrid input.wrong{border-color:#e5484d;background:#fdecec}
+.gcap{font-size:13px;color:var(--muted);text-align:center}
+select.match{min-width:280px}
+.task .res{margin-left:8px;font-weight:700}
+.task .res.y{color:var(--ok)}.task .res.n{color:var(--bad)}
+.task.ok{border-color:#a7dcb8;background:var(--ok2)}
+.task.bad{border-color:#f3b4ad;background:var(--bad2)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;background:#fff;user-select:none}
+.opt:hover{border-color:var(--pri)}
+.opt.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+.opt.mono,code,.mono{font-family:Consolas,"Cascadia Mono",monospace}
+code{background:var(--pri2);padding:1px 6px;border-radius:6px}
+.done .opt{cursor:default}
+.opt.sel.right{background:var(--ok);border-color:var(--ok)}
+.opt.sel.wrong{background:var(--bad);border-color:var(--bad)}
+.ord{display:flex;flex-direction:column;gap:6px}
+.ord .it{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.ord .it b{min-width:22px;color:var(--pri)}
+.ord .it button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chipbox{min-height:42px;border:1px dashed #c7c9e0;border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stfoot{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+.stmsg{color:var(--muted);font-size:14px}
+.fin table{border-collapse:collapse;width:100%;margin:8px 0}
+.fin td,.fin th{border:1px solid var(--line);padding:6px 10px;text-align:center}
+.fin th{background:var(--pri2);color:#3730a3}
+.big{font-size:44px;font-weight:800;color:var(--pri);line-height:1}
+.smsg{margin-top:10px;font-weight:600}
+.smsg.ok{color:var(--ok)}.smsg.bad{color:var(--bad)}.smsg.mut{color:var(--muted)}
+.hidden{display:none!important}
+.picker a{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0;color:var(--ink);text-decoration:none;background:#fff}
+.picker a:hover{border-color:var(--pri)}
+.qt .qpts{display:inline-block;font-size:14px;font-weight:700;color:var(--pri);background:var(--pri2);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.hintb{margin-top:12px;align-self:flex-start}.hintd{display:none;border-left:4px solid var(--acc);background:var(--acc2);border-radius:0 10px 10px 0;padding:8px 12px;margin-top:8px;font-size:15px}.hintd.on{display:block}
+.oopnote{border-left:4px solid var(--acc);background:var(--acc2);border-radius:0 10px 10px 0;padding:8px 12px;margin:0 0 12px;font-size:15px}
+
+.hero{background:linear-gradient(90deg,var(--pri),#6d63e8 60%,var(--acc)) top/100% 6px no-repeat,#fff;border-radius:22px;box-shadow:var(--sh);padding:22px 30px 20px;margin:0 0 16px;text-align:center;position:relative;overflow:visible;z-index:3}
+
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pri);background:var(--pri2);border-radius:999px;padding:4px 14px}
+.hero h1{font-size:32px;line-height:1.2;margin:10px auto 4px;max-width:760px}
+.lsub{color:var(--muted);font-size:17px}
+.login{display:flex;gap:12px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:16px auto 0;max-width:720px;text-align:left;background:#f9f9fd;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.login{align-items:flex-end}
+.login .fld{flex:0 0 auto;min-width:0;align-items:center}
+.dbtn .dv{display:block;overflow:hidden;text-overflow:ellipsis}
+.login .fld label{text-align:center}
+.fcls .drop{width:170px}.fnm .drop{width:320px}
+.drop{position:relative}
+.dbtn{width:100%;height:44px;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;text-align:center}
+.dbtn:hover{border-color:#c7c9e0}.drop.open .dbtn{border-color:var(--pri);outline:2px solid #c7d2fe}
+.dbtn i{position:absolute;right:13px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.drop:not(.has) .dv{color:var(--muted)}
+.drop.dis .dbtn{background:#f4f4f8;cursor:default;color:var(--muted)}
+.dlist{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(30,27,75,.16);max-height:min(360px,calc(60vh / var(--z, 1)));overflow:auto;padding:6px}
+.drop.open .dlist{display:block}
+.dit{text-align:center;padding:8px 10px;border-radius:8px;cursor:pointer}
+.drop.num .dit{text-align:left;display:flex;gap:10px}
+.drop.num .dit b{min-width:24px;text-align:right;color:var(--muted);font-weight:600}
+.drop.num .dit.on b{color:#e0e7ff}
+.dit:hover{background:var(--pri2);color:#3730a3}.dit.on{background:var(--pri);color:#fff}
+.login #nmBox input{width:320px}
+.login select,.login input.inp{text-align:center;text-align-last:center}
+.vcard{display:flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;background:var(--acc2);color:#7a4b00;font-size:17px;white-space:nowrap}
+.vcard b{font-size:19px}
+.hero .chk{justify-content:center;margin-top:12px}
+.howto{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;margin-top:16px;text-align:left}
+@media(max-width:760px){.howto{grid-template-columns:1fr}}
+.hcol{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.htitle{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.stlist .si{display:flex;align-items:center;gap:10px;padding:3px 0;font-size:15px;border-bottom:1px dashed var(--line)}
+.stlist .si:last-child{border-bottom:0}
+.stlist .si i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.stlist .si span{flex:1}.stlist .si b{color:var(--pri);white-space:nowrap}
+.stlist .tot{display:flex;justify-content:space-between;margin-top:8px;font-weight:700}
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.scale .sc{border-radius:10px;padding:6px 2px;text-align:center;background:var(--pri2);color:#3730a3;border:2px solid transparent}
+.scale .sc b{display:block;font-size:18px;line-height:1.1}
+.scale .sc span{display:block;font-size:11px;color:var(--muted)}
+.scale .sc.l{background:#fdecea;color:var(--bad)}.scale .sc.m{background:var(--acc2);color:#7a4b00}.scale .sc.h{background:var(--ok2);color:var(--ok)}
+.scale .sc.me{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 6px 16px rgba(67,56,202,.3);transform:translateY(-3px)}
+.scale .sc.me span{color:#e0e7ff}
+.fnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri2);color:#3730a3;font-size:14px}
+.scnote{font-size:12px;color:var(--muted);margin-top:6px;text-align:right}
+.scale .sc.none{opacity:.35}
+.pill.send{display:flex;width:100%;justify-content:center;margin-top:16px;padding:15px 18px;font-size:18px;border-radius:14px}
+.anl{margin-top:16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line) inset;padding:16px 18px}
+.anl h3,.rfl h3{margin:0 0 4px;font-size:17px}.anl .lead{color:var(--muted);font-size:14px;margin-bottom:12px}
+.sk{display:grid;grid-template-columns:22px minmax(0,1fr) 150px 104px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #f0f1f7}
+.sk:first-of-type{border-top:0}.sk .dot{width:14px;height:14px;border-radius:50%}.sk .nm{font-weight:600;font-size:14.5px}
+.sk .bar{height:10px;border-radius:99px;background:#eef0f6;overflow:hidden}.sk .bar i{display:block;height:100%;border-radius:99px}
+.sk .v{font-weight:700;font-size:13.5px;text-align:right;white-space:nowrap}.sk .rep{grid-column:2/5;font-size:13.5px;color:#475569;background:#fff7e6;border-radius:10px;padding:7px 10px;margin-top:-2px}
+.sk.g .dot,.sk.g .bar i{background:#14b8a6}.sk.a .dot,.sk.a .bar i{background:#f5a524}.sk.r .dot,.sk.r .bar i{background:#ef4444}
+.stars{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stars span{border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:600;background:#f1f2f8;color:#64748b}.stars span.y{background:#ede9fe;color:#5b21b6}
+.cmt{margin-top:12px;border-radius:12px;background:#eef0ff;padding:10px 14px;font-size:14.5px;line-height:1.5;color:#1e1b4b}.cmt b{color:#3730a3}
+.pill.send.done,.pill.send.done:disabled{background:#dcfce7;color:#166534;box-shadow:0 0 0 1.5px #86efac inset;opacity:1;cursor:default}
+.fxb{display:flex;gap:12px;margin-top:12px}.fxb .fxt{flex:1;justify-content:center;border:1.5px solid var(--pri);background:#fff;color:#3730a3;font-weight:700;padding:12px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+.fxb .fxt.on{background:var(--pri);color:#fff}.fxb .fxt:hover{box-shadow:0 4px 14px rgba(67,56,202,.18)}
+.mdl{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(30,27,75,.45);backdrop-filter:blur(2px);animation:mdlIn .15s ease-out}
+.mdl.hidden{display:none}
+.mbox{position:relative;width:min(1100px,100%);max-height:calc((100vh - 48px) / var(--z, 1));overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(30,27,75,.28);padding:22px 24px 18px}
+.mbox .anl{margin:0;padding:0;box-shadow:none}.mbox .anl h3{font-size:20px;padding-right:44px}
+.mx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:16px;cursor:pointer}.mx:hover{color:var(--ink);box-shadow:var(--sh)}
+.mft{position:sticky;bottom:-18px;z-index:2;display:flex;justify-content:space-between;gap:12px;margin:16px -24px -18px;padding:14px 24px 18px;border-top:1px solid var(--line);background:#fff;border-radius:0 0 20px 20px}
+.mft .fxt{border:1.5px solid var(--pri);background:#fff;color:#3730a3;font-weight:700;padding:10px 18px;border-radius:999px;cursor:pointer;font-size:14.5px}
+.mft .mcl{background:var(--pri);color:#fff;border:0;font-weight:700;padding:10px 24px;border-radius:999px;cursor:pointer;font-size:14.5px}
+@keyframes mdlIn{from{opacity:0}to{opacity:1}}
+@media (max-width:900px){.fxb{flex-direction:column}}
+.anlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:4px}.wkg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.wkg .wk{margin-bottom:0}
+.lg{font-size:15px}.lg.g{color:#14b8a6}.lg.a{color:#f5a524}.lg.r{color:#ef4444}
+.amap .ar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}.amap .et{width:62px;font-size:13px;font-weight:700;color:var(--muted)}
+.ac{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}.ac i{font-style:normal}
+.ac.y{background:#dcfce7;color:#166534}.ac.p{background:#fef3c7;color:#92400e}.ac.n{background:#fee2e2;color:#991b1b}
+.plan .wk{border-radius:12px;padding:10px 12px;margin-bottom:10px;border-left:4px solid}.wk.r{background:#fef2f2;border-color:#ef4444}.wk.a{background:#fffbeb;border-color:#f5a524}
+.wk .wh{display:flex;align-items:center;gap:8px}.wk .no{width:22px;height:22px;border-radius:50%;background:#1e1b4b;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.wk .tg{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#fff}.wk.r .tg{color:#b91c1c}.wk.a .tg{color:#92400e}
+.wk .wl{font-size:13.5px;color:#475569;margin-top:5px}.wk .wr{font-size:15px;line-height:1.5;margin-top:8px;color:#1e1b4b;background:#fff;border-radius:10px;padding:10px 14px}.wk .wrh{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin-bottom:4px}
+.rl{margin:2px 0 0;padding-left:20px}.rl li{margin:4px 0}.rl li::marker{color:var(--pri)}
+.plan .wk{padding:12px 16px}.wk .wl{font-size:14px}
+.steps{margin:6px 0 0;padding-left:20px;font-size:13.5px;color:#334155;line-height:1.5}.steps li{margin-bottom:3px}
+.up{margin-top:12px;border-radius:12px;background:#f5f3ff;padding:10px 12px;font-size:13.5px;line-height:1.5}.up div+div{margin-top:4px}
+@media (max-width:900px){.anlg,.wkg{grid-template-columns:1fr}}
+.rfl{margin-top:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1.5px var(--line) inset;padding:16px 18px}.rfl .q{font-weight:700;font-size:14.5px;margin:12px 0 8px}.rfl .q:first-of-type{margin-top:6px}
+.rfl .ch{display:flex;gap:8px;flex-wrap:wrap}.rfl .ch button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.rfl .ch button.on{border-color:var(--pri);background:var(--pri2);color:#3730a3;font-weight:700}.rfl .ch button:disabled{cursor:default}
+.rfl textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;resize:vertical;min-height:44px}
+.rfl .req{color:#ef4444}
+.focard{min-width:170px;text-align:center;border-radius:16px;background:var(--pri2);padding:12px 14px}
+.fol{font-size:12px;color:#3730a3;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.focard .big{margin:4px 0}
+.scr-off{display:none!important}
+.prog span{cursor:pointer}.prog span.off{opacity:.45;cursor:default}
+.prog span.wide{min-width:56px}
+.prog span.cur{outline:2px solid var(--acc);outline-offset:1px}
+.prog span.dn{background:var(--pri);border-color:var(--pri);color:#fff}
+.pill.nextb{background:var(--acc);border-color:var(--acc);color:#3b2600}
+.gsvg{max-height:300px}
+.hero #goFirst{max-width:420px;margin:14px auto 0}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.split.noref{grid-template-columns:minmax(0,1fr)}
+.ref{position:sticky;top:64px}
+.ref .task{margin:0 0 10px}
+.ref .side{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ref .side .gsvg{max-height:215px}
+.ref .side{padding:4px 8px}
+.ref .side .gcap{display:none}
+.adjc{display:grid;grid-template-columns:1fr;gap:0;font-size:13.5px}
+.adjh{grid-column:1/-1;font-size:12px;font-weight:700;color:#3730a3;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.adjr{display:flex;gap:6px;align-items:baseline;border-bottom:1px dashed var(--line);padding:1px 0;white-space:nowrap}
+.adjr b{min-width:118px}
+.adjr i{font-style:normal;font-size:11px;color:#fff;background:var(--pri);border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;margin:0 3px 0 2px;vertical-align:1px}
+.ref .task.info{padding:10px 12px}
+.ref .gsvg{max-height:330px}
+.stepcol .gsvg{max-height:250px}
+.stepnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.stepnav:empty{display:none}
+.stepnav span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
+.stepnav span.cur{border-color:var(--pri);color:var(--pri);font-weight:700}
+.stepnav span.ok{background:var(--ok2);border-color:#a7dcb8;color:var(--ok)}
+.stepnav span.bad{background:var(--bad2);border-color:#f3b4ad;color:var(--bad)}
+.stepnav span.cur.ok,.stepnav span.cur.bad{outline:2px solid var(--pri);outline-offset:1px}
+.stepfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}.stepfoot .sfsp{flex:1}.stepfoot .stmsg{color:var(--muted);font-size:14px}
+.stepfoot .pill:only-child,.stepfoot .pill.gh.hidden+.pill{margin-left:auto}
+main{padding-top:10px;padding-bottom:4px}
+.card.stage,.card.fin{margin-bottom:4px}
+.hero{margin-bottom:4px}
+.card.stage{padding:16px 20px}
+.stage .hd{margin-bottom:10px}
+.hintro{color:var(--muted);font-size:14.5px}
+.stage .intro{margin:0 0 10px;font-size:15px}
+.task{padding:12px 14px;margin:0 0 10px}
+
+/* ---- вопрос занимает всю полезную площадь экрана ---- */
+.card.stage{display:flex;flex-direction:column;height:calc(100vh / var(--z, 1) - 70px);min-height:520px}
+.card.stage>.body{flex:1;display:flex;flex-direction:column;min-height:0}
+.split{flex:1;align-items:stretch;min-height:0}
+.ref{display:flex;flex-direction:column;gap:10px;position:static}
+.ref{min-height:0;overflow:hidden}
+.ref>.task.info,.ref>.side{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-height:0;margin:0;overflow:hidden}
+.ref>.task.info:has(.adjc){flex:0 0 auto}
+.ref .gsvg,.ref .side .gsvg{max-height:none;height:100%;width:100%;flex:1 1 0;min-height:0}
+.ref>.task.info>div,.ref>.side{display:flex;flex-direction:column}
+.ref>.task.info>div{flex:1;min-height:0}
+.stepcol{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.stepbox{flex:0 0 auto;display:flex;flex-direction:column}
+.stepbox>.task.step{flex:0 0 auto;display:flex;flex-direction:column;margin:0 0 12px;padding:20px 22px}
+.stepbox>.task.step>.qt{font-size:28px;line-height:1.25;margin-bottom:20px}
+.stepbox>.task.step>.qt.lq{font-size:22px;margin-bottom:16px}
+.stepbox .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.stepbox .opt{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;border-radius:16px;padding:12px 16px;font-size:18px;border-width:2px}
+.stepbox .opts.long{grid-template-columns:1fr;gap:8px}
+.stepbox .opts.long .opt{min-height:42px;padding:7px 14px;justify-content:flex-start;text-align:left;font-size:16px}
+.stepbox .chips{gap:10px}.stepbox .chips .opt{min-height:44px;font-size:16px;border-radius:999px;padding:8px 14px}
+.stepbox .chipbox{min-height:50px;padding:6px}
+.stepbox select.match{font-size:16px;min-height:46px}
+.stepbox .ord .it{padding:10px 12px;font-size:16px}
+.stepfoot .pill{padding:10px 22px;font-size:16px}
+#stages .stfoot{margin-top:10px}
+.gate{display:block;height:auto}
+.lsch{display:block;margin:6px auto;font-family:'Segoe UI Variable','Segoe UI',sans-serif}
+.lsch .lw{fill:none;stroke:#94a3b8;stroke-width:3;stroke-linejoin:round}.lsch .lw.on{stroke:#f5a524}
+.lsch .lin circle,.lsch .lout circle{fill:#eef0ff;stroke:var(--one,#4338ca);stroke-width:2.5}.lsch .lin.on circle{fill:#fff4dc;stroke:#f5a524}
+.lsch text{font:700 17px 'Segoe UI',sans-serif;fill:#312e81;text-anchor:middle;dominant-baseline:central}.lsch .lv{font-size:15px;fill:#b45309}.lsch .lv,.lsch .lgo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.lsch .lg rect{fill:#fff;stroke:var(--one,#4338ca);stroke-width:3}.lsch .lgl{font:700 26px 'Cambria Math','Segoe UI',serif;fill:#3730a3}
+.lsch .linv{fill:#fff;stroke:var(--one,#4338ca);stroke-width:3}
+.lsch .lg.blank rect{fill:#fffbeb;stroke:#f5a524;stroke-dasharray:6 4}.lsch .lg.ck{cursor:pointer}.lsch .lg.ck:hover rect{fill:#fef3c7}
+.lsch .lg.right rect{stroke:#16a34a;fill:#f0fdf4;stroke-dasharray:none}.lsch .lg.wrong rect{stroke:#dc2626;fill:#fef2f2;stroke-dasharray:none}
+.lg4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0}.lg4c{border:1px solid #e5e7f5;border-radius:12px;padding:8px;text-align:center;background:#fff}.lg4c b{display:block;color:#3730a3;margin-bottom:2px}
+.lhint{text-align:center;font-size:13px;color:var(--muted);margin-top:2px}
+.exrow{display:flex;justify-content:center;margin-top:12px}.exinp{width:min(420px,100%);text-align:center;font-size:20px}
+.exkb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}.exkb.off{opacity:.45;pointer-events:none}
+.exk{min-width:40px;height:38px;padding:0 10px;border-radius:10px;border:1.5px solid #c7d2fe;background:#fff;color:#3730a3;font:700 18px 'Cambria Math','Segoe UI',sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px rgba(30,27,75,.08)}
+.exk:hover{background:#eef0ff}.exk.exc{color:#64748b}.exmsg{text-align:center;color:#b91c1c;font-size:13px;min-height:18px;margin-top:4px}
+.gate .gbody{fill:#fff;stroke:var(--one,#4338ca);stroke-width:3}
+.gate .gline{stroke:var(--one,#4338ca);stroke-width:3}
+.gate .glbl{font:700 30px "Cambria Math","Segoe UI",serif;fill:var(--one2,#3730a3);text-anchor:middle;dominant-baseline:central}
+.gate .ginv{fill:#fff;stroke:var(--one,#4338ca);stroke-width:3}
+.gate line{stroke:#9aa0b5;stroke-width:4}
+.gate circle{fill:#eceef4;stroke:#c9cde0;stroke-width:2}
+.gate .iv{font:800 17px "Segoe UI",sans-serif;fill:#4a5070;text-anchor:middle;dominant-baseline:central}
+.gate .il{font:700 15px "Segoe UI",sans-serif;fill:#8a90a6;text-anchor:middle}
+.gate .on line{stroke:#f5a524}.gate .on circle{fill:#f5a524;stroke:#d48a0f}.gate .on .iv{fill:#3b2600}
+.gate .off circle{fill:#eceef4}
+.gate .ck{cursor:pointer}.gate .ck:hover circle{stroke:#4338ca;stroke-width:3}
+table.gtt{border-collapse:separate;border-spacing:0;font:600 1.05rem "Cambria Math","Segoe UI",serif;text-align:center;min-width:9rem}
+table.gtt th,table.gtt td{padding:.3rem .8rem;border-bottom:1px solid #e3e6ef}
+table.gtt th{color:#4a5070}
+table.gtt td.y1{color:#4338ca;font-weight:800}
+table.gtt tr.cur td{background:#fff4dc}
+table.gtt td.qm{color:#b45309;background:#fff4dc;font-weight:800}
+.cir{width:100%;max-width:40rem;height:auto;max-height:32vh;display:block;margin:0 auto}
+.task.step table.gtt{font-size:1.35rem}.task.step table.gtt th,.task.step table.gtt td{padding:.35rem 1rem}
+/* у задания своя схема сбоку — общая схема этапа скрывается, список смежности остаётся */
+.ref.hasside>.task.info:not(:has(.adjc)){display:none}
+.adjr b{min-width:96px}.adjr{white-space:normal;flex-wrap:wrap;row-gap:0}.adjr b{flex:none}
+.stepbox .task.step .gsvg{max-height:min(250px,27vh)}
+.cir .wire{fill:none;stroke:#9aa0b5;stroke-width:4;stroke-linejoin:round}
+.cir .wire.live{stroke:#f5a524}
+.cir .sw{cursor:pointer}.cir .sw .hit{fill:transparent}.cir .sw:hover .hit{fill:#eef0ff}
+.cir .ct{fill:#fff;stroke:#4a5070;stroke-width:3}
+.cir .lev{stroke:#4338ca;stroke-width:6;stroke-linecap:round;transition:all .2s}
+.cir .swl{font:700 15px "Segoe UI",sans-serif;fill:#4a5070;text-anchor:middle}
+.cir .bat line{stroke:#4a5070}.cir .bat text{font:700 16px "Segoe UI";fill:#4a5070}
+.cir .lamp .bulb{fill:#eceef4;stroke:#9aa0b5;stroke-width:3;transition:all .2s}
+.cir .lamp .glow{fill:transparent}
+.cir .lamp .fil{fill:none;stroke:#9aa0b5;stroke-width:2.5}
+.cir .lamp.on .bulb{fill:#ffd54a;stroke:#f5a524}.cir .lamp.on .glow{fill:rgba(245,165,36,.22)}.cir .lamp.on .fil{stroke:#8a5a00}
+.cir .lt{font:800 18px "Cambria Math","Segoe UI",serif;fill:#161a33;text-anchor:start}
+.qvis .gate,.qvis .cir{margin:6px 0}.qvis table.gtt{margin:6px 0}
+.sortm{font:800 20px Consolas,'Segoe UI',monospace;color:#4338ca;background:#eef0ff;border-radius:999px;padding:4px 14px;white-space:nowrap}.sortm.low{color:#b91c1c;background:#fee2e2;animation:sorpulse 1s infinite}@keyframes sorpulse{50%{opacity:.6}}
+.sorgate{max-width:760px;margin:18px auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:26px 30px;text-align:center}
+.sorgate .sgt{font-size:24px;font-weight:800;color:#1e1b4b}.sorgate .sgm{color:var(--muted);margin:6px 0 14px;font-weight:600}
+.sorgate .sgr{text-align:left;margin:0 auto 18px;max-width:600px;padding-left:20px;line-height:1.55}.sorgate .sgr li{margin:4px 0}
+.sorgate .sgmsg{margin-top:12px;min-height:20px;color:#374151}.sorgate .sgb{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.sorsum .sbig{font-size:56px;font-weight:800;color:#4338ca;margin:8px 0}.sorsum .sbig span{font-size:20px;color:var(--muted);font-weight:600}
+.scl2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.scl2 span{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:6px 4px;border-radius:12px;border:1.5px solid var(--line);font-size:13px}
+.scl2 span b{font-size:15px}.scl2 span i{font-style:normal;font-weight:800}.scl2 .y{border-color:#86efac;background:#f0fdf4;color:#166534}.scl2 .n{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}.scl2 .p{border-color:#fcd34d;background:#fffbeb;color:#92400e}
+#fin.soronly>.row,#fin.soronly>.htitle,#fin.soronly #scaleFin,#fin.soronly #scaleRule,#fin.soronly #refl,#fin.soronly #send,#fin.soronly #fxb,#fin.soronly #save{display:none!important}
+.sorfin{margin:14px 0;padding:12px 16px;border-radius:14px;background:#fff7e6;border:1px solid #f5d08a;font-size:16px}.sorfin span{color:var(--muted)}
+.sorwarn{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#b91c1c;color:#fff;padding:12px 22px;border-radius:16px;box-shadow:0 12px 32px rgba(127,29,29,.35);z-index:250;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;max-width:560px}.sorwarn b{font-size:16px}.sorwarn span{font-size:13px;opacity:.9}.sorwarn.pop{animation:swpop .35s}@keyframes swpop{0%{transform:translateX(-50%) scale(.85)}60%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}
+.si.sor{background:#fff7e6;border-radius:10px}.sornote{font-size:13px;color:var(--muted);margin-top:6px}
+.sorinfo{max-width:1180px;text-align:left}.sorinfo .sgk{font-weight:800;letter-spacing:.04em;color:#4338ca;font-size:14px;text-align:center}.sorinfo .sgt{text-align:center;margin-top:4px}
+.sgnums{display:flex;gap:12px;justify-content:center;margin:14px 0 18px}.sgnums span{background:#eef0ff;border-radius:14px;padding:8px 18px;text-align:center;color:var(--muted);font-size:13px}.sgnums b{display:block;font-size:26px;color:#4338ca}
+.sgcols{display:grid;grid-template-columns:1fr 1fr;gap:26px}.sgh{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 6px}
+.sorinfo ul{margin:0;padding-left:20px;line-height:1.5}.sgg li{list-style:none;margin-left:-20px}.sgg .code{font-family:Consolas,monospace;font-weight:700;color:#4338ca;margin-right:6px}
+.sgct{width:100%;border-collapse:collapse;font-size:14px}.sgct td,.sgct th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.sgct .m{text-align:center;font-weight:700}
+.sorinfo #sgGo{display:block;margin:20px auto 0;font-size:18px;padding:12px 28px}.sorinfo .sgmsg{text-align:center}
+.sorlock{position:fixed;inset:0;z-index:200;background:rgba(30,27,75,.92);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center}.sorlock>div{max-width:560px;padding:30px}.sorlock .slt{font-size:34px;font-weight:800;margin-bottom:10px}.sorlock p{font-size:18px;line-height:1.5}.sorlock .note{color:#c7d2fe}
+.sorcalc{position:fixed;right:24px;top:80px;width:280px;max-height:calc(100vh / var(--z, 1) - 100px);z-index:120;font-size:14px;background:#fff;border-radius:18px;box-shadow:0 18px 48px rgba(30,27,75,.25);padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.sorcalc .note{font-size:12px}.sorcalc .pill{padding:6px 14px;font-size:13px}.sorcalc .sch{display:flex;justify-content:space-between;align-items:center;gap:8px}.cdisp{border:2px solid var(--line);border-radius:12px;padding:8px 12px;text-align:right;font-family:Consolas,monospace;outline:none;cursor:text}.cdisp:focus{border-color:#4338ca}
+.cexpr{font-size:16px;min-height:22px;word-break:break-all}.cres{font-size:20px;font-weight:800;color:#4338ca;min-height:26px}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ckeys button{border:1px solid var(--line);background:#f8f9ff;border-radius:9px;padding:6px 0;font:600 15px 'Segoe UI',sans-serif;cursor:pointer}.ckeys .op{color:#4338ca}.ckeys .eq{grid-column:1/-1;background:#4338ca;color:#fff}
+.cdraft{flex:0 0 auto;height:90px;min-height:60px;border:1px solid var(--line);border-radius:12px;padding:8px;font:15px Consolas,monospace;resize:none}
+.mopt.sel{background:var(--pri);border-color:var(--pri);color:#fff}
+.sorans{font-weight:700;color:#4338ca;white-space:nowrap;font-size:15px}
+.stepnav span.ans{background:#e0e7ff;border-color:#a5b4fc;color:#3730a3}
+body.sorOn .ltitle{display:none}body.sorOn .top .in{flex-wrap:nowrap}#sorCalcBtn{padding:6px 14px;font-size:14px;white-space:nowrap}
+.sorwrap{display:flex;flex-direction:column;flex:1;min-height:0}.sorwrap>.stepnav{margin-bottom:8px}
+.card.stage>.body>.stepnav{flex:0 0 auto;margin-bottom:10px}
+.picbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.picbox svg{width:100%;height:100%;max-height:100%}
+.cdrag{cursor:move;user-select:none;background:#eef0ff;border-radius:10px;padding:4px 4px 4px 10px;margin:-4px -4px 0}
+.sorcalc{box-shadow:0 18px 48px rgba(30,27,75,.32);border:1px solid #c7d2fe}
+body.sorOn .sorwrap .ref .side{padding:0;border:0;background:none}body.sorOn .stepbox .qsub+.opts,body.sorOn .task.step>.qsub{margin-top:4px}
+.sorinfo.sorgate{max-width:none;margin:6px 0;padding:16px 22px}.sorinfo .sgk{font-size:12.5px}.sorinfo .sgt{font-size:20px}
+.sorinfo .sgnums{margin:8px 0 10px;gap:8px}.sorinfo .sgnums span{padding:4px 12px;font-size:12px}.sorinfo .sgnums b{font-size:20px}
+.sgcols.sg3{grid-template-columns:1fr 1.05fr 1fr;gap:20px;font-size:13.5px;line-height:1.4}.sorinfo .sgh{margin:4px 0 4px;font-size:11.5px}
+.sorinfo .sg3 p{margin:0 0 6px}.sorinfo .sg3 ul{line-height:1.4}.sorinfo .sgct{font-size:13px}.sorinfo .sgct td,.sorinfo .sgct th{padding:3px 5px}
+.sorinfo .sgr{line-height:1.4;padding-left:18px;margin:0}.sorinfo .sgr li{margin:2px 0}.sorinfo #sgGo{margin-top:12px;font-size:16px;padding:10px 26px}
+
+/* ---- СОР по ссылке из дома: телефон / планшет (body.remote) — задание в одну колонку, рисунок сверху, прокрутка страницы ---- */
+@media (max-width:900px){
+body.remote .card.stage{height:auto;min-height:0}
+body.remote .card.stage>.body{display:block}
+body.remote .split,body.remote .split.xlsplit{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+body.remote .ref,body.remote .ref>.side,body.remote .ref>.task.info,body.remote .ref>.task.info>div{overflow:visible;flex:0 0 auto;min-height:0;position:static}
+body.remote .ref>.side{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.remote .ref .gsvg,body.remote .ref .side .gsvg{height:auto;flex:0 0 auto}
+body.remote .stepcol{overflow:visible}
+body.remote .stepbox>.task.step{padding:14px 12px}
+body.remote .stepbox>.task.step>.qt{font-size:20px;margin-bottom:12px}
+body.remote .stepbox>.task.step>.qt.lq{font-size:18px}
+body.remote .stepbox .opt{font-size:16px;min-height:50px;padding:8px 10px}
+body.remote .top .in,body.remote.sorOn .top .in{flex-wrap:wrap}
+body.remote .lsch{max-width:100%;height:auto}
+body.remote .lg4{grid-template-columns:1fr 1fr!important}
+body.remote .stepbox>.task.step>div[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important;gap:4px 0!important}
+body.remote .stepbox>.task.step>div[style*="grid-template-columns"]>b{margin-top:8px}
+body.remote select.match{width:100%;max-width:100%}
+body.remote .stepbox .opt{min-width:0;white-space:normal;overflow-wrap:anywhere}
+body.remote .top .in>*{max-width:100%}
+body.remote .sgcols,body.remote .sgcols.sg3{grid-template-columns:minmax(0,1fr);gap:6px}
+body.remote .sorinfo.sorgate{padding:14px 12px}
+body.remote .sgnums{flex-wrap:wrap}
+}
+/* код Python на телефоне/планшете: окно редактора по высоте кода (в «удалённом» режиме колонка не растягивается), строки не переносятся — горизонтальная прокрутка внутри окна */
+body.remote .idlew,body.remote .ref .idlew,body.remote .ref>.side>.idlew{flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0}
+body.remote .idlew .ebody{flex:0 0 auto;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+body.remote .idlew .ebody.rows>.ln,body.remote .idlew .ebody>.ln{white-space:pre;overflow-wrap:normal}
+body.remote .idlew .ebody.rows,body.remote .idlew .ebody{grid-template-columns:auto minmax(max-content,1fr);justify-content:start}
+body.remote .idlew .ebody>.gf{display:none}
+body.remote .idlew .ebody>.ln:has(.gap){white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:560px){body.remote .idlew .ebody.rows:has(.gap){grid-template-columns:auto minmax(0,1fr)}}
+body.remote .pyw,body.remote .pyw.one,body.remote .pyw.stack{display:flex;flex-direction:column;flex:0 0 auto;min-height:0}
+body.remote .parsons{display:flex;flex-direction:column;flex:0 0 auto;gap:12px}
+body.remote .parsons .pool{flex:0 0 auto!important;overflow:visible}
+body.remote .parsons .pcol{min-height:0}
+body.remote .parsons .pcol>div[style*="flex:1"]{flex:0 0 auto!important}
+body.remote .parsons .pcol .idlew{min-height:120px}
+body.remote .pyctl{flex-wrap:wrap}
+body.remote .parsons .pl{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14px}
+@media (max-width:420px){body.remote .parsons .pl,body.remote .idlew .ebody{font-size:13px}}
+@media (max-width:560px){body.remote .stepbox .opts{grid-template-columns:minmax(0,1fr)!important;gap:8px}body.remote .stepbox .opt{min-height:44px;font-size:15.5px}}
+</style>
+<script>
+/* масштаб под экран: макет рассчитан на 1366×768; на больших экранах страница увеличивается целиком (как масштаб браузера),
+   на меньших остаётся как есть. Отключить: CMU_CONFIG.AUTO_SCALE = false */
+(function () {
+  function fit() {
+    var off = window.CMU_CONFIG && window.CMU_CONFIG.AUTO_SCALE === false;
+    var z = off ? 1 : Math.max(1, Math.min(1.6, Math.min(innerWidth / 1366, innerHeight / 768)));
+    z = Math.floor(z * 50) / 50;
+    document.documentElement.style.setProperty('--z', z);
+    document.documentElement.style.zoom = z === 1 ? '' : z;
+  }
+  fit(); addEventListener('resize', fit); addEventListener('DOMContentLoaded', fit);
+})();
+</script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><i></i>Цифровой маршрут урока <span class="badge a hidden" id="testb">проверка</span></div>
+  <div class="ltitle" id="ltitle">Урок не выбран</div>
+  <div class="prog" id="prog"></div>
+  <div class="score" id="score"></div><div class="sortm hidden" id="sorTm"></div><div class="sorans hidden" id="sorAns"></div><button class="pill gh hidden" id="sorCalcBtn" type="button" title="Калькулятор и черновик">🧮 Калькулятор</button>
+</div></header>
+<main>
+  <section class="hero" id="who">
+    <div class="eyebrow" id="eyebrow">Маршрутный лист</div>
+    <h1 id="h1">Цифровой маршрут урока</h1>
+    <div class="lsub" id="whoSub">Выберите класс и себя из списка</div>
+    <div class="login">
+      <div class="fld fcls"><label>Класс</label><span id="clsBox"></span></div>
+      <div class="fld fnm"><label>Фамилия и имя</label><span id="nmBox"></span></div>
+      <div class="vcard hidden" id="vbox">Вариант: <b id="vbadge">—</b></div>
+    </div>
+    <div class="sub" id="rosterSt" style="margin-top:8px;text-align:center"></div>
+    <div class="chk hidden" id="oopBox"><span class="badge a">Работа с опорами</span></div>
+    <div id="picker" class="picker hidden"></div>
+    <div class="howto hidden" id="howto">
+      <div class="hcol"><div class="htitle">Этапы маршрута</div><div class="stlist" id="stlist"></div></div>
+      <div class="hcol"><div class="htitle">Шкала перевода баллов в ФО</div><div id="scaleTop"></div><div class="fnote" id="scaleRuleTop"></div></div>
+    </div>
+  </section>
+  <div id="stages"></div>
+  <section class="card fin hidden" id="fin">
+    <h2>Мой результат</h2>
+    <div class="row" style="align-items:center;gap:22px">
+      <div class="focard"><div class="fol">Формативная оценка</div><div class="big" id="fm">—</div><div class="fol">ФО по 10-балльной шкале</div></div>
+      <div style="flex:1;min-width:260px"><table><thead><tr id="fh"></tr></thead><tbody><tr id="fr"></tr></tbody></table></div>
+    </div>
+    <div class="htitle" style="margin-top:14px">Шкала перевода баллов в ФО</div>
+    <div id="scaleFin"></div>
+    <div class="sub" id="scaleRule" style="margin-top:6px"></div>
+    <div id="sorFin" class="sorfin hidden"></div>
+    <div id="refl" class="hidden"></div>
+    <button class="pill send" id="send" disabled>Отправить учителю</button>
+    <div class="fxb hidden" id="fxb"><button class="pill fxt" data-p="a" type="button">📊 Анализ работы по маршрутному листу</button><button class="pill fxt" data-p="r" type="button">🎯 Рекомендации к улучшению формативной оценки</button></div>
+    <div id="anl" class="mdl hidden" role="dialog" aria-modal="true"><div class="mbox"><button class="mx" id="anlx" type="button" title="Закрыть (Esc)">✕</button><div id="anlc"></div><div class="mft"><button class="pill fxt" id="anlsw" type="button"></button><button class="pill mcl" id="anlok" type="button">Закрыть</button></div></div></div>
+    <div class="stfoot">
+      <button class="pill gh hidden" id="save">Сохранить результат файлом</button>
+      <button class="pill gh hidden" id="next">Новый ученик →</button>
+    </div>
+    <div class="smsg mut" id="smsg">Отправить можно после сдачи всех этапов.</div>
+  </section>
+</main>
+<div class="sorwarn hidden" id="sorWarn"></div>
+<div class="sorlock hidden" id="sorLock"><div><div class="slt">Работа заблокирована</div><p>Вы вышли из полноэкранного режима. Время идёт. Выход зафиксирован (всего: <b id="sorLockN"></b>).</p><button class="pill" type="button" onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){})">Вернуться в полноэкранный режим</button><p class="note">Если кнопка не сработала — нажмите F11.</p></div></div>
+<div class="sorcalc hidden" id="sorCalc"><div class="sch cdrag" id="cDrag" title="Перетащите окно"><b>⠿ Калькулятор</b><button class="pill gh" id="cClose" type="button">✕</button></div>
+ <div class="cdisp" id="cDisp" tabindex="0"><div class="cexpr" id="cExpr">0</div><div class="cres" id="cRes"></div></div>
+ <div class="ckeys" id="cKeys"><button type="button" data-k="C" class="op">C</button><button type="button" data-k="(" class="op">(</button><button type="button" data-k=")" class="op">)</button><button type="button" data-k="⌫" class="op">⌫</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="÷" class="op">÷</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="×" class="op">×</button><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="-" class="op">-</button><button type="button" data-k="0">0</button><button type="button" data-k=",">,</button><button type="button" data-k="^" class="op">^</button><button type="button" data-k="+" class="op">+</button><button type="button" data-k="=" class="eq">=</button></div>
+ <div class="note">Можно набирать с клавиатуры: цифры, + − * /, скобки, Enter — результат, Esc — сброс. ^ — степень.</div>
+ <button class="pill gh" id="cToDraft" type="button">Записать в черновик</button>
+ <div class="sch"><b>Черновик</b><span class="note">не проверяется</span></div><textarea id="cDraft" class="cdraft" placeholder="Записи для себя…"></textarea></div>
+<script src="config10.js"></script>
+<script>
+/* ================= ЯДРО «Цифрового маршрута урока» ================= */
+var CMU = (function () {
+  'use strict';
+  var C = window.CMU_CONFIG || {}, ENDPOINT = C.ENDPOINT || '', configured = ENDPOINT.indexOf('/exec') > 0;
+  /* REMOTE — код урока, если страница открыта по ссылке из дома (телефон, планшет): только этап СОР, без полноэкранного режима,
+     без журнала ФО; начать можно только при связи с таблицей СОР (флажок «Открыт», одна попытка); уходы со страницы фиксируются */
+  var REMOTE = C.REMOTE_LESSON || '';
+  if (REMOTE) { var addRm = function () { document.body.classList.add('remote'); }; if (document.body) addRm(); else document.addEventListener('DOMContentLoaded', addRm); }
+  var $ = function (id) { return document.getElementById(id); };
+  var api = { types: {}, ktpList: [], L: null };
+  var S = { cls: '', name: '', V: null, oop: false, pts: [], ans: [], snap: [], bonus: [], sent: false, refl: { mood: null, hard: [], q: '' } };
+  var jn = 0;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function repItems(s) { s = String(s || ''); return (s.indexOf('\n') >= 0 ? s : s.replace(/([.!?])\s+(?=[А-ЯЁA-Z«0-9])/g, '$1\n')).split('\n').filter(function (x) { return x.trim(); }); }
+  function repHtml(s) { var it = repItems(s).map(function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }); return it.length < 2 ? (it[0] || '') : '<ul class="rl">' + it.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function repTxt(s) { return repItems(s).join(' ').replace(/\*\*/g, ''); }
+  /* компьютер учителя: страница открыта с этого же ПК (localhost / файл) или в этом браузере выполнен вход в панель учителя —
+     ограничения СОР (полноэкранный режим, клавиши, копирование, «уже сдал», «не открыт») не действуют. «Режим ученика» включает их для проверки. */
+  var TPC = (function () { var st = false; try { st = sessionStorage.getItem('cmu-as-student') === '1'; } catch (e) {}
+    if (st) return false; var h = location.hostname; if (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(h)) return true;
+    try { return !!localStorage.getItem('fo_view_key'); } catch (e) { return false; } })();
+  function tpcBadge() { var b = document.getElementById('tpcBadge'), sw = document.getElementById('tpcSw'); if (!b) return; var st = false; try { st = sessionStorage.getItem('cmu-as-student') === '1'; } catch (e) {}
+    if (!TPC && !st) return; b.classList.remove('hidden'); b.firstChild.textContent = st ? 'Режим ученика: ограничения включены ' : 'Компьютер учителя: ограничения выключены ';
+    sw.textContent = st ? 'Выключить' : 'Режим ученика'; sw.onclick = function () { try { if (st) sessionStorage.removeItem('cmu-as-student'); else sessionStorage.setItem('cmu-as-student', '1'); } catch (e) {} location.reload(); }; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tpcBadge); else setTimeout(tpcBadge, 0);
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+  function norm(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').replace(/ё/g, 'е').replace(/Ё/g, 'Е').toLowerCase(); }
+  function hash(s) { var h = 0; s = norm(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; }
+  function pick(x) { return (x && typeof x === 'object' && Array.isArray(x.v)) ? x.v[S.V || 0] : x; }
+  /* этапы, которые выполняет ученик: «с опорами» часть этапов может не входить (oopSkip) */
+  function act(i) { var st = api.L.stages[i]; return !(S.oop && st.oopSkip); }
+  function actList() { return api.L.stages.map(function (s, i) { return i; }).filter(act); }
+  /* СОР/СОЧ — отдельная часть урока: её баллы не входят в ФО */
+  function isSor(i) { return !!api.L.stages[i].sor; }
+  function foList() { return actList().filter(function (i) { return !isSor(i) && !api.L.stages[i].free; }); }
+  /* free — этап без баллов (обзор, разминка с подсказками): проверяется, но в ФО и журнал не идёт */
+  function isFree(i) { return !!api.L.stages[i].free; }
+  function nextAct(i) { var a = actList(); for (var k = 0; k < a.length; k++) if (a[k] > i) return a[k]; return api.L.stages.length; }
+  function prevAct(i) { var a = actList(), r = -1; a.forEach(function (k) { if (k < i) r = k; }); return r; }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+  function jsonp(params, cb, onFail, url) {
+    var base = url || ENDPOINT;
+    if (base.indexOf('/exec') < 0) { onFail('nocfg'); return; }
+    var name = '__cmu' + (++jn) + Date.now(), s = document.createElement('script'), done = false;
+    var tm = setTimeout(function () { if (!done) { done = true; clean(); onFail('timeout'); } }, 12000);
+    function clean() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[name] = function (d) { if (done) return; done = true; clearTimeout(tm); clean(); cb(d); };
+    s.onerror = function () { if (done) return; done = true; clearTimeout(tm); clean(); onFail('network'); };
+    s.src = base + '?' + Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&') + '&callback=' + name;
+    document.body.appendChild(s);
+  }
+
+  /* ---------- каталог КТП и загрузка урока ---------- */
+  api.ktp = function (list) { api.ktpList = list; };
+  api.lesson = function (L) { api.L = L; if (api._onLesson) api._onLesson(L); };
+  function lessonFile(code) { return 'lessons/' + code + '.js'; }
+  window.addEventListener('error', function (e) { if (e.filename && /lessons\//.test(e.filename)) api._lessonErr = 'строка ' + e.lineno + ': ' + e.message; });
+  /* ---------- маршрут доработки: ?lesson=КОД&fix=навык,навык — только задания на навыки с ошибками ---------- */
+  function fixMode(L) {
+    var q = new URLSearchParams(location.search).get('fix'); if (!q) return L;
+    var R = (window.CMU_REC || {})[L.code], ids = q.split(',').filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    if (!R) { $('rosterSt').textContent = 'Для этого урока маршрут доработки не подготовлен. Сообщите учителю.'; return null; }
+    var stages = ids.filter(function (id) { return R.skills[id]; }).map(function (id) {
+      var sk = R.skills[id];
+      return { title: sk.n, intro: '<b>Повтори:</b> ' + repHtml(sk.rep), tasks: sk.fix.map(function (t) { var c = {}; for (var k in t) c[k] = t[k]; return c; }) };
+    });
+    if (!stages.length) { $('rosterSt').textContent = 'В адресе доработки нет заданий. Сообщите учителю.'; return null; }
+    var F = {}; for (var k in L) F[k] = L[k];
+    F.code = L.code + '-Д'; F.journalTitle = (L.journalTitle || L.topic) + ' · доработка'; F.title = 'Маршрут доработки';
+    F.lessonNo = 0; F.variants = 0; F.oop = false; F.stages = stages; F.fix = ids;
+    return F;
+  }
+  function loadLesson(code, done) {
+    api._onLesson = function (L) { api._onLesson = null; done(L); };
+    var s = document.createElement('script'); s.src = lessonFile(code);
+    s.onerror = function () { $('rosterSt').textContent = 'Не найден файл урока ' + code + '. Сообщите учителю.'; };
+    /* файл есть, но урок не зарегистрировался — значит, в файле ошибка (лишняя/пропущенная запятая, кавычка) */
+    s.onload = function () { setTimeout(function () { if (!api._onLesson) return; api._onLesson = null;
+      $('rosterSt').innerHTML = '<b style="color:#b91c1c">Ошибка в файле урока lessons/' + esc(code) + '.js' + (api._lessonErr ? ' — ' + esc(api._lessonErr) : '') + '.</b> Урок не открыт. Сообщите учителю.'; }, 0); };
+    document.body.appendChild(s);
+  }
+  function gradeOf(cls) { return parseInt(cls, 10); }
+  function showPicker(cls) {
+    var g = gradeOf(cls), list = api.ktpList.filter(function (k) { return k.grade === g && k.ready; }), box = $('picker');
+    if (!list.length) { box.innerHTML = '<div class="sub">Для этого класса уроков пока нет.</div>'; box.classList.remove('hidden'); return; }
+    box.innerHTML = '<div class="sub">Учитель ещё не открыл урок. Выберите урок, который назовёт учитель:</div>' +
+      list.map(function (k) { return '<a href="#" data-c="' + esc(k.code) + '">' + esc(k.topic) + ' <span class="sub">· урок ' + k.n + ' · ' + k.q + ' четверть</span></a>'; }).join('');
+    box.classList.remove('hidden');
+    box.onclick = function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); box.classList.add('hidden'); $('rosterSt').textContent = ''; start(a.dataset.c); };
+  }
+
+  /* ---------- вход ---------- */
+  if (C.TEST) $('testb').classList.remove('hidden');
+  /* выпадающий список: пункты ровно по центру под полем, той же ширины */
+  function drop(boxId, id, items, ph, dis) {
+    var box = $(boxId), d = el('div', 'drop' + (dis ? ' dis' : '')), b = el('button', 'dbtn', '<span class="dv">' + esc(ph) + '</span><i></i>'), ls = el('div', 'dlist');
+    b.type = 'button'; d.id = id; d.value = ''; d.appendChild(b); d.appendChild(ls);
+    if (boxId === 'nmBox') d.classList.add('num');
+    items.forEach(function (x, ix) { var o = el('div', 'dit', (boxId === 'nmBox' ? '<b>' + (ix + 1) + '.</b>' : '') + esc(x)); o.onclick = function () { d.value = x; b.firstChild.textContent = x; d.classList.add('has'); close(); ls.querySelectorAll('.dit').forEach(function (n) { n.classList.toggle('on', n === o); }); if (d.onchange) d.onchange.call(d); }; ls.appendChild(o); });
+    function close() { d.classList.remove('open'); }
+    b.onclick = function (e) { e.stopPropagation(); if (d.disabled || dis) return; var was = d.classList.contains('open'); document.querySelectorAll('.drop.open').forEach(function (x) { x.classList.remove('open'); }); if (!was) d.classList.add('open'); };
+    Object.defineProperty(d, 'disabled', { get: function () { return d.classList.contains('dis'); }, set: function (v) { d.classList.toggle('dis', !!v); b.disabled = !!v; } });
+    box.innerHTML = ''; box.appendChild(d); return d;
+  }
+  document.addEventListener('click', function () { document.querySelectorAll('.drop.open').forEach(function (x) { x.classList.remove('open'); }); });
+  drop('clsBox', 'cls', C.CLASSES || [], 'Выберите');
+  drop('nmBox', 'nm', [], 'сначала выберите класс', true);
+  function setNames(list) {
+    var box = $('nmBox');
+    if (list && list.length) { drop('nmBox', 'nm', C.TEST_NAME ? list.concat([C.TEST_NAME]) : list, '— выберите себя —').onchange = onWho; }
+    else { box.innerHTML = '<input class="inp" id="nm" placeholder="Фамилия Имя" autocomplete="off">'; $('nm').oninput = onWho; }
+    onWho();
+  }
+  $('cls').onchange = function () {
+    var c = this.value; S.cls = c; $('rosterSt').textContent = ''; $('picker').classList.add('hidden');
+    if (!c) { drop('nmBox', 'nm', [], 'сначала выберите класс', true); onWho(); return; }
+    /* список класса — из движка (students.js), без интернета; журнал только дописывает новых учеников */
+    var local = (window.CMU_STUDENTS && CMU_STUDENTS[c]) || [];
+    setNames(local);
+    if (!local.length) $('rosterSt').textContent = configured ? 'Загружаю список класса…' : REMOTE ? 'Впишите фамилию и имя полностью — так, как в журнале.' : 'Списка класса нет — впишите фамилию и имя полностью.';
+    if (configured) jsonp({ action: 'roster', 'class': c }, function (d) {
+      if (S.cls !== c || S.started) return;
+      var extra = (d && d.ok && d.names || []).filter(function (n) { return !local.some(function (x) { return norm(x) === norm(n); }); });
+      if (!extra.length) { if (!local.length) $('rosterSt').textContent = 'Списка класса нет — впишите фамилию и имя полностью.'; return; }
+      var keep = curName(); setNames(local.concat(extra));
+      if (keep) { $('nm').value = keep; onWho(); }
+      if (/Загружаю/.test($('rosterSt').textContent)) $('rosterSt').textContent = '';
+    }, function () { if (!local.length) $('rosterSt').textContent = 'Журнал недоступен — впишите фамилию и имя полностью.'; });
+    if (api.L) return;
+    if (REMOTE) { start(REMOTE); return; }   /* СОР по ссылке из дома: урок задан в настройках страницы */
+    var q = new URLSearchParams(location.search).get('lesson');
+    if (q) { start(q); return; }
+    jsonp({ action: 'active', 'class': c }, function (d) {
+      if (d && d.ok && d.code) { $('rosterSt').textContent = ''; start(d.code); } else showPicker(c);
+    }, function () { showPicker(c); });
+  };
+  function curName() { var e = $('nm'); return e ? String(e.value || '').trim().replace(/\s+/g, ' ') : ''; }
+  function onWho() {
+    if (S.started) return;
+    S.name = curName();
+    var ok = S.cls && S.name.split(' ').length >= 2;
+    if (api.L) setOop(ok && isOop());
+    if (api.L && api.L.variants) { S.V = ok ? hash(S.name) % api.L.variants : null; $('vbox').classList.toggle('hidden', !ok); $('vbadge').textContent = S.V + 1; }
+    applyLocks();
+  }
+  function who() { return S.cls && S.name.split(' ').length >= 2; }
+
+  /* ---------- построение урока ---------- */
+  function start(code) {
+    if (api.L) return;
+    loadLesson(code, function (L) {
+      L = fixMode(L); if (!L) return;
+      if (REMOTE) { var R2 = {}; for (var k0 in L) R2[k0] = L[k0]; R2.stages = L.stages.filter(function (s0) { return s0.sor; }); R2.title = (L.sor && L.sor.title) || 'СОР'; R2.lessonNo = 0; L = R2; }
+      api.L = L;
+      if (L.css) document.head.insertAdjacentHTML('beforeend', '<style>' + L.css + '</style>');   /* оформление урока (например, СОР по 3D в стиле SketchUp) */
+      L.stages.forEach(function (st) { if (st.max == null) st.max = st.tasks.reduce(function (a, t) { return a + (((api.types[t.type] || {}).static || (api.types[t.type] || {}).free || t.bonus) ? 0 : (t.pts || 1)); }, 0); });
+      S.pts = L.stages.map(function () { return null; }); S.ans = L.stages.map(function () { return ''; }); S.snap = L.stages.map(function () { return null; }); S.bonus = L.stages.map(function () { return 0; });
+      if (L.stages.some(function (st) { return st.tasks.some(function (t) { return (api.types[t.type] || {}).py && !t.noPy && !(t.perGap && !t.runnable); }); }) && CMU.py) CMU.py.start();
+      document.title = L.title + ' · Цифровой маршрут урока';
+      $('ltitle').innerHTML = '<b>' + esc(L.topic) + '</b> · ' + L.grade + ' класс';
+      $('eyebrow').textContent = 'Маршрутный лист · ' + L.grade + ' класс' + (L.lessonNo ? ' · урок ' + L.lessonNo + (L.lessonsInTopic ? ' из ' + L.lessonsInTopic : '') : '');
+      $('h1').textContent = L.topic; $('whoSub').textContent = L.title || ''; $('whoSub').classList.toggle('hidden', !L.title);
+      $('howto').classList.remove('hidden');
+      $('prog').innerHTML = '<span id="pgS" class="wide">Старт</span>' + L.stages.map(function (s, i) { return '<span id="pg' + i + '" title="Этап ' + (i + 1) + '">' + (s.sor ? (L.sor && L.sor.kind || 'СОР') : 'Этап ' + (i + 1)) + '</span>'; }).join('') + '<span id="pgF" class="wide">Итог</span>';
+      $('prog').onclick = function (e) { var t = e.target.closest('span'); if (!t || t.classList.contains('off')) return; go(t.id === 'pgS' ? -1 : t.id === 'pgF' ? L.stages.length : +t.id.slice(2)); };
+      $('who').insertAdjacentHTML('beforeend', '<button class="pill send hidden" id="goFirst">Начать: этап 1 →</button>'); $('goFirst').onclick = function () { /* полноэкранный режим по нажатию «Начать» (браузер разрешает его только после действия ученика) */ try { var de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(function () {}); } catch (e) {} go(actList()[0]); };
+      $('fin').classList.remove('hidden');
+      layout();
+      buildStages(); CUR = -1; go(-1); update();
+      onWho();
+    });
+  }
+  /* шапка урока: список этапов, шкала ФО, таблица итога — пересчитывается при переключении «с опорами» */
+  function layout() {
+    var L = api.L, A = foList(), hasSor = actList().some(isSor);
+    api.MAX = A.reduce(function (a, i) { return a + L.stages[i].max; }, 0);
+    $('stlist').innerHTML = actList().map(function (i) { var st = L.stages[i]; return '<div class="si' + (st.sor ? ' sor' : '') + '"><i>' + (i + 1) + '</i><span>' + esc(st.title) + '</span><b>' + (st.sor ? (L.sor && L.sor.kind || 'СОР') + ' · ' : '') + (st.free ? 'без баллов' : st.max + ' б.') + (st.tasks.some(function (t) { return t.bonus; }) ? ' + ★' : '') + '</b></div>'; }).join('') + '<div class="tot"><span>' + (hasSor ? 'Всего для ФО' : 'Всего') + '</span><span>' + api.MAX + ' б.</span></div>' + (hasSor ? '<div class="sornote">Баллы ' + esc(L.sor && L.sor.kind || 'СОР') + ' в формативную оценку не входят — они выставляются отдельно.</div>' : '');
+    $('scaleTop').innerHTML = scaleHtml(); $('scaleFin').innerHTML = scaleHtml();
+    /* урок только из СОР (например, 7 класс): шкала ФО и список этапов не нужны */
+    $('howto').classList.toggle('hidden', !A.length && hasSor);
+    $('scaleRule').textContent = 'ФО = 1 + 9 × баллы / ' + api.MAX + ', с округлением до целого.';
+    $('scaleRuleTop').innerHTML = 'Формативная оценка (ФО) выставляется по сумме баллов всех этапов:<br><b>ФО = 1 + 9 × баллы / ' + api.MAX + '</b>, с округлением до целого. Каждый этап сдаётся один раз.' +
+      (L.stages.some(function (st) { return st.tasks.some(function (t) { return t.bonus; }); }) ? ' Задание со ★ даёт бонус +1, но сумма не больше ' + api.MAX + '.' : '');
+    $('fh').innerHTML = A.map(function (i) { return '<th>Этап ' + (i + 1) + '</th>'; }).join('') + '<th>Сумма</th>';
+    L.stages.forEach(function (st, i) { var pg = $('pg' + i); if (pg) pg.style.display = act(i) ? '' : 'none'; });
+    update();
+  }
+  function buildStages() {
+    var L = api.L, box = $('stages'); box.innerHTML = '';
+    L.stages.forEach(function (st, i) {
+      var sec = el('section', 'card stage locked'); sec.id = 'st' + i;
+      sec.innerHTML = '<div class="hd"><span class="num">Этап ' + (i + 1) + '</span><h2>' + esc(st.title) + '</h2><span class="pts" id="p' + i + '">' + (st.free ? 'без баллов' : st.max + ' б.') + '</span></div>' +
+        '<div class="lockov"><div id="lk' + i + '"></div></div>';
+      var body = el('div', 'body');
+      if (st.oopNote) { var on = el('div', 'oopnote oopOnly hidden', st.oopNote); body.appendChild(on); }
+      sec.appendChild(body); box.appendChild(sec);
+      st._tasks = [];
+      st._body = body;
+      var foot = el('div', 'stfoot', '<button class="pill" id="sb' + i + '">' + esc(st.submitLabel || ('Сдать этап ' + (i + 1))) + '</button><span class="stmsg" id="sm' + i + '"></span>');
+      sec.appendChild(foot);
+      $('sb' + i).onclick = function () { submitStage(i); };
+    });
+  }
+  /* перемешивание заданий СОР: у каждого ученика свой порядок (стабилен при перезагрузке) */
+  function seedRng(str) { var h = 2166136261; for (var k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+  function sorShuffle(st) {
+    if (st._shuf || !st.sor || api.L.sor.noShuffle) return; st._shuf = true;
+    var r = seedRng(api.L.code + '|' + S.cls + '|' + norm(S.name)), a = st.tasks.slice();
+    a.forEach(function (t, k) { t._orig = k; t._rot = Math.floor(r() * 12); });   /* свой порядок вариантов ответа у каждого */
+    for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)), x = a[k]; a[k] = a[j]; a[j] = x; }
+    st.tasks = a;
+  }
+  function renderStage(i) {
+    var st = api.L.stages[i];
+    if (st._rendered) return; st._rendered = true; if (st.sor && st.oopTasks && !st._isOop && sorOopWanted()) sorOopSwap(st); sorShuffle(st);
+    if (st.intro) $('st' + i).querySelector('.hd h2').insertAdjacentHTML('afterend', '<span class="hintro">' + pick(st.intro) + '</span>');
+    var hasRef = st.tasks.some(function (t) { var T = api.types[t.type] || {}; return T.static || (T.wantsSide && T.wantsSide(t, pick)); });
+    st._hasStatic = st.tasks.some(function (t) { return (api.types[t.type] || {}).static; });
+    var split = el('div', 'split' + (hasRef ? '' : ' noref')), ref = el('div', 'ref'), col = el('div', 'stepcol');
+    var nav = el('div', 'stepnav'), box = el('div', 'stepbox'), sf = el('div', 'stepfoot');
+    col.appendChild(nav); col.appendChild(box); col.appendChild(sf);
+    if (hasRef) split.appendChild(ref); split.appendChild(col); st._split = split; st._ref = ref;
+    if (st.sor) { var wrap = el('div', 'sorwrap'); wrap.appendChild(nav); wrap.appendChild(split); st._body.appendChild(wrap); st._wrap = wrap; }
+    else { st._body.appendChild(nav); st._body.appendChild(split); }   /* номера вопросов — всегда сверху слева, над обеими колонками */
+    st._steps = [];
+    st.tasks.forEach(function (t, j) {
+      var T = api.types[t.type]; if (!T) { box.appendChild(el('div', 'task bad', 'Неизвестный тип задания: ' + esc(t.type))); return; }
+      var w = el('div', T.static ? 'task info' : 'task step'); w.id = 't' + i + '_' + j;
+      var graded = st.tasks.filter(function (x) { return !(api.types[x.type] || {}).static; }), no = graded.indexOf(t) + 1;
+      var q = pick(t.q); if (q) w.appendChild(el('div', 'qt' + (String(q).replace(/<[^>]+>/g,'').length > 70 ? ' lq' : ''), (!T.static && graded.length > 1 && !t.noNum && !api.L.noNum ? no + '. ' : '') + q + (T.static ? '' : '<span class="res" id="r' + i + '_' + j + '"></span>')));
+      if (t._rot == null) t._rot = t.rot != null ? t.rot : (j * 3 + i + 2);
+      var ctx = { pick: pick, esc: esc, el: el, S: S, oop: function () { return S.oop; }, norm: norm, refresh: function () { showStep(i, st._step); },
+        side: hasRef ? function () { var d = el('div', 'side'); d.dataset.for = w.id; ref.appendChild(d); return d; } : null };
+      var inst = T.render(t, w, ctx) || {};
+      if (t.hint && !T.ownHint && !st.sor) {
+        var hb = el('button', 'pill gh hintb' + (t.hintOop ? ' oopOnly' + (S.oop ? '' : ' hidden') : ''), 'Подсказка'), hd = el('div', 'hintd', pick(t.hint)); hb.type = 'button';
+        hb.onclick = function () { hd.classList.toggle('on'); };
+        /* у задания в листе Excel подсказка — в левой колонке под условием, чтобы не сжимать лист */
+        var xs = ref.querySelector('.side.xlside[data-for="' + w.id + '"]'); (xs || w).appendChild(hb); (xs || w).appendChild(hd);
+      }
+      inst.task = t; inst.wrap = w; inst.ctx = ctx;
+      st._tasks.push(inst);
+      if (T.static) ref.appendChild(w); else { box.appendChild(w); st._steps.push(w); }
+    });
+    nav.innerHTML = st._steps.length > 1 ? st._steps.map(function (w, k) { return '<span data-k="' + k + '">' + (k + 1) + '</span>'; }).join('') : '';
+    nav.onclick = function (e) { var t = e.target.closest('span'); if (t) showStep(i, +t.dataset.k); };
+    var pv = el('button', 'pill gh', '← Назад'), nx = el('button', 'pill', 'Следующий вопрос →'); pv.type = nx.type = 'button';
+    pv.onclick = function () { showStep(i, st._step - 1); }; nx.onclick = function () { showStep(i, st._step + 1); };
+    sf.appendChild(pv); sf.appendChild(nx); st._pv = pv; st._nx = nx; st._nav = nav;
+    if (st.sor) setTimeout(function () { sorGate(i); }, 0);
+    /* кнопка сдачи этапа — в одной строке с «Назад», чтобы не занимать отдельную строку экрана */
+    var sfoot = $('sb' + i).parentNode, sp = el('span', 'sfsp'); sf.insertBefore(sp, nx); sf.insertBefore($('sm' + i), nx); sf.appendChild($('sb' + i)); sfoot.classList.add('hidden');
+    showStep(i, 0);
+  }
+  function showStep(i, k) {
+    var st = api.L.stages[i], n = st._steps.length; if (!n) return;
+    k = Math.max(0, Math.min(n - 1, k)); st._step = k;
+    st._steps.forEach(function (w, j) { w.classList.toggle('scr-off', j !== k); });
+    var hasSide = false;
+    st._body.querySelectorAll('.ref .side').forEach(function (d) { var on = d.dataset.for === st._steps[k].id && !d.classList.contains('hid'); d.classList.toggle('scr-off', !on); if (on) hasSide = true; });
+    if (st._split && st._ref.parentNode) st._split.classList.toggle('noref', !st._hasStatic && !hasSide);
+    if (st._ref.parentNode) st._ref.classList.toggle('scr-off', !st._hasStatic && !hasSide);
+    st._ref.classList.toggle('hasside', hasSide);
+    st._nav.querySelectorAll('span').forEach(function (p, j) {
+      var w = st._steps[j]; p.className = (j === k ? 'cur ' : '') + (w.classList.contains('ok') ? 'ok' : w.classList.contains('bad') ? 'bad' : '');
+    });
+    var last = k === n - 1, done = S.pts[i] !== null;
+    st._pv.classList.toggle('hidden', k === 0); st._nx.classList.toggle('hidden', last);
+    $('sb' + i).classList.toggle('hidden', !last && !done);
+  }
+  function applyLocks() {
+    var L = api.L; if (!L) return;
+    var ready = who() && (!L.variants || S.V !== null);
+    L.stages.forEach(function (st, i) {
+      var pa = prevAct(i), open = ready && act(i) && (pa < 0 || S.pts[pa] !== null || isFree(pa)), done = S.pts[i] !== null, sec = $('st' + i);
+      sec.classList.toggle('locked', !open && !done);
+      if (open || done) renderStage(i);
+      $('lk' + i).innerHTML = !ready ? '<b>Сначала выберите класс и себя</b>После этого откроется этап 1' : '<b>Этап ' + (i + 1) + ' пока закрыт</b>Он откроется после сдачи этапа ' + (pa + 1);
+      var pg = $('pg' + i); pg.className = (done ? 'dn' : (open ? '' : 'off')) + (CUR === i ? ' cur' : '');
+    });
+    $('pgS').className = 'wide' + (CUR === -1 ? ' cur' : '');
+    var allDone = actList().every(function (i) { return S.pts[i] !== null || isFree(i); });
+    $('pgF').className = 'wide' + (allDone ? ' dn' : ' off') + (CUR === L.stages.length ? ' cur' : '');
+    $('goFirst').classList.toggle('hidden', !ready);
+    $('goFirst').textContent = S.pts[actList()[0]] !== null ? 'Продолжить →' : (!foList().length && actList().some(isSor) ? 'Начать ' + ((api.L.sor && api.L.sor.kind) || 'СОР') + ' →' : 'Начать: этап 1 →');
+    document.querySelectorAll('.oopOnly').forEach(function (n) { n.classList.toggle('hidden', !S.oop); });
+  }
+  /* «с опорами» назначает учитель: список CMU_CONFIG.OOP по классам */
+  function isOop() { var L = api.L; if (!L || !L.oop || !C.OOP) return false; var list = C.OOP[S.cls] || []; return list.some(function (n) { return norm(n) === norm(S.name); }); }
+  function setOop(v) { if (S.oop === v) return; S.oop = v; if (api.L) { api.L.stages.forEach(function (st) { st._tasks && st._tasks.forEach(function (t) { t.onOop && t.onOop(S.oop); }); }); layout(); } $('oopBox').classList.toggle('hidden', !S.oop); applyLocks(); }
+
+  function submitStage(i, auto) {
+    var st = api.L.stages[i]; if (S.pts[i] !== null || st._busy) return;
+    var empty = st._tasks.filter(function (t) { return t.empty && t.empty() && !t.task.bonus; }).length;
+    api._dlg = true; var yes = auto || confirm((empty ? 'Без ответа: ' + empty + '. ' : '') + (st.sor ? 'Сдать ' + (api.L.sor.kind || 'СОР') + '? Изменить ответы и пересдать будет нельзя.' : 'Сдать этап ' + (i + 1) + '? Изменить ответы потом будет нельзя.')); setTimeout(function () { api._dlg = false; }, 300); if (!yes) return;
+    if (st.sor) sorStop();
+    if (!S.started) { S.started = true; lockWho(); }
+    var sb = $('sb' + i); st._busy = true; sb.disabled = true; $('sm' + i).textContent = 'Проверяю…';
+    var list = st._tasks.filter(function (t) { return !api.types[t.task.type].static; });
+    Promise.all(list.map(function (t) {
+      try { return Promise.resolve(api.types[t.task.type].grade(t.task, t, t.ctx)).catch(function (e) { return { pts: 0, answer: 'ошибка проверки', crit: [{ t: 'Ошибка проверки: ' + e, ok: 0 }] }; }); }
+      catch (e) { return Promise.resolve({ pts: 0, answer: 'ошибка проверки', crit: [{ t: 'Ошибка проверки: ' + e, ok: 0 }] }); }
+    })).then(function (res) {
+      var p = 0, bonus = 0, answers = [], items = [], codes = [], crit = [], grids = [], tp = [], sorRes = { crit: [], cells: [], correct: 0, items: [] };
+      res.forEach(function (g, n) {
+        var t = list[n], j = st._tasks.indexOf(t), max = api.types[t.task.type].free ? 0 : t.task.bonus ? (t.task.bonusPts || 1) : (t.task.pts || 1), got = Math.max(0, Math.min(max, g.pts || 0));
+        if (t.task.bonus) bonus += got; else p += got;
+        if (!api.types[t.task.type].free) tp.push(t.task.bonus ? [got, max, 0, 1] : [got, max, t.task.star || 0]);
+        if (g.bonus) bonus += g.bonus;
+        if (g.grid) grids.push(g.grid);
+        answers.push((t.task.bonus ? '★ ' : '') + (g.answer == null ? '' : String(g.answer)));
+        t.wrap.classList.add(got === max ? 'ok' : 'bad');
+        var r = $('r' + i + '_' + j); if (r) { r.className = 'res ' + (got === max ? 'y' : 'n'); r.textContent = got === max ? '✓' : (got > 0 ? got + ' из ' + max : '✗'); }
+        if (g.item) items.push(g.item);
+        if (st.sor) { var ck = (t.task.crit || 1) - 1; sorRes.crit[ck] = (sorRes.crit[ck] || 0) + got; sorRes.cells.push([got, max]); if (got === max) sorRes.correct++;
+          sorRes.items.push({ n: (t.task._orig || 0) + 1, g: got, m: max, a: String(g.answer == null ? '' : g.answer).replace(/<[^>]+>/g, '').slice(0, 80) }); }
+        if (g.code) codes.push(g.code);
+        (g.crit || []).forEach(function (c) { crit.push(t.task.bonus ? { t: '★ бонус: ' + c.t, ok: c.ok } : c); });
+        t.lock && t.lock();
+      });
+      p = Math.min(p, st.max);
+      S.pts[i] = p; S.bonus[i] = bonus; S.ans[i] = 'Э' + (i + 1) + ': ' + answers.join(' | ');
+      st._busy = false;
+      showStep(i, st._step);
+      S.snap[i] = { n: i + 1, title: st.title, max: st.max, pts: p, at: now() };
+      if (bonus) S.snap[i].bonus = bonus;
+      S.snap[i].tp = tp;
+      if (grids.length) { S.snap[i].grid = grids[0]; if (crit.length) S.snap[i].crit = crit; }
+      if (items.length) S.snap[i].items = items;
+      if (codes.length) { S.snap[i].codes = codes; if (crit.length) S.snap[i].crit = crit; }
+      if (!items.length && !codes.length && crit.length) { S.snap[i].codes = [{ title: st.title, code: answers.join('\n'), got: '' }]; S.snap[i].crit = crit; }
+      if (st.sor) { sorRes.score = p; sorRes.max = st.max; sorRes.auto = !!auto; if (auto && SORO && SORO.autoLeave) sorRes.autoLeave = true; S.snap[i].sor = sorRes; sorDone(i, true); }
+      $('st' + i).classList.add('done'); sb.textContent = 'Сдано';
+      var star = bonus ? ' + ★' : '';
+      $('p' + i).textContent = (st.free ? 'верно ' : '') + p + ' / ' + st.max + star; $('sm' + i).textContent = st.free ? 'Верно: ' + p + ' из ' + st.max + ' (этап без баллов — в оценку не входит).' : 'Баллы этапа: ' + p + ' из ' + st.max + (bonus ? ' · ★ бонус +' + bonus : '');
+      save(); update(); applyLocks();
+      var nx = nextAct(i), last = nx >= api.L.stages.length;
+      sb.disabled = false; sb.classList.add('nextb'); sb.textContent = last ? 'Перейти к итогу и шкале ФО →' : 'Далее: этап ' + (nx + 1) + ' →';
+      sb.onclick = function () { go(nx); };
+    });
+  }
+  function scaleHtml() {
+    var M = api.MAX, g = {};
+    for (var b = 0; b <= M; b++) { var f = Math.max(1, Math.min(10, Math.round(1 + 9 * b / M))); (g[f] = g[f] || []).push(b); }
+    var h = '<div class="scale">';
+    for (var f = 1; f <= 10; f++) {
+      var r = g[f], c = f <= 4 ? 'l' : f <= 7 ? 'm' : 'h', t = !r ? '—' : (r.length === 1 ? String(r[0]) : r[0] + '–' + r[r.length - 1]);
+      h += '<div class="sc ' + c + (r ? '' : ' none') + '" data-fo="' + f + '"><b>' + f + '</b><span>' + t + '</span></div>';
+    }
+    return h + '</div><div class="scnote">верхнее число — ФО, нижнее — баллы</div>';
+  }
+  var CUR = -1;
+  function go(k) {
+    var L = api.L, n = L.stages.length; CUR = k;
+    $('who').classList.toggle('scr-off', k !== -1);
+    L.stages.forEach(function (st, i) { $('st' + i).classList.toggle('scr-off', i !== k); });
+    $('fin').classList.toggle('scr-off', k !== n);
+    applyLocks(); window.scrollTo(0, 0);
+  }
+  api.go = function (k) { go(k); };
+  /* проверка решаемости: подставить эталонные ответы во все задания этапа (для учителя и автотестов) */
+  api.solve = function (i) { renderStage(i); var st = api.L.stages[i]; st._tasks.forEach(function (t) { var T = api.types[t.task.type]; if (T.solve) T.solve(t.task, t, t.ctx); }); };
+  api.S = S;
+  api.showTask = function (id) { var m = /^t(\d+)_/.exec(id), i = +m[1], st = api.L.stages[i], k = st._steps.indexOf($(id)); if (k >= 0) showStep(i, k); };
+  function lockWho() { $('cls').disabled = true; var n = $('nm'); if (n) n.disabled = true; }
+  function base() { return foList().reduce(function (a, i) { return a + (S.pts[i] || 0); }, 0); }
+  function bonusSum() { return foList().reduce(function (a, i) { return a + (S.bonus[i] || 0); }, 0); }
+  function sum() { return Math.min(api.MAX, base() + bonusSum()); }
+  /* баллы для журнала: бонус добавляется к своему этапу, но сумма не больше максимума */
+  function sendPts() { var room = api.MAX - base(); return S.pts.map(function (p, i) { var v = (act(i) && !isSor(i)) ? (p || 0) : 0, b = (act(i) && !isSor(i)) ? Math.min(S.bonus[i] || 0, Math.max(0, room)) : 0; room -= b; return v + b; }).filter(function (x, i) { return !isSor(i); }); }
+  function mark() { return Math.max(1, Math.min(10, Math.round(1 + 9 * sum() / api.MAX))); }
+  function update() {
+    if (!api.L) return;
+    var A = foList(), all = actList().every(function (i) { return S.pts[i] !== null; });
+    sorFin();
+    /* работа только из СОР: формативной оценки, рефлексии и журнала нет — результат уже ушёл в таблицу СОР */
+    var so = !A.length && actList().some(isSor); $('fin').classList.toggle('soronly', so);
+    if (so) all = actList().filter(isSor).every(function (i) { return S.pts[i] !== null; });
+    if (so) { $('next').classList.toggle('hidden', !all); $('smsg').className = 'smsg ' + (all ? 'ok' : 'mut'); var sr = actList().filter(isSor).every(function (i) { return S.snap[i] && S.snap[i].sor && S.snap[i].sor.sent; }); if (all && !sr && !(isTest() || C.TEST)) $('smsg').className = 'smsg bad'; $('smsg').textContent = !all ? 'Сначала сдайте работу.' : (sr || isTest() || C.TEST) ? 'Работа сдана, результат записан в таблицу. Больше ничего нажимать не нужно.' : 'Результат ещё не дошёл до таблицы: вернитесь на экран СОР и нажмите «Отправить ещё раз».'; return; }
+    $('fr').innerHTML = A.map(function (i) { var p = S.pts[i]; return '<td>' + (p === null ? '—' : p + ' / ' + api.L.stages[i].max + (S.bonus[i] ? ' ★' : '')) + '</td>'; }).join('') + '<td><b>' + sum() + ' / ' + api.MAX + '</b></td>';
+    $('fm').textContent = all ? mark() : '—';
+    document.querySelectorAll('#scaleFin .sc').forEach(function (c) { c.classList.toggle('me', all && +c.dataset.fo === mark()); });
+    $('score').textContent = 'Баллы: ' + sum() + ' / ' + api.MAX;
+    $('score').classList.toggle('hidden', !api.MAX && actList().some(isSor));   /* урок только из СОР: баллов ФО нет */
+    $('refl').classList.toggle('hidden', !all); if (all) drawRefl();
+    $('fxb').classList.toggle('hidden', !(all && S.sent)); if (!(all && S.sent)) { $('anl').classList.add('hidden'); FX = ''; document.body.style.overflow = ''; }
+    else drawAnalysis();
+    var rOk = S.refl.mood !== null;
+    $('send').disabled = !all || S.sent || !rOk;
+    $('send').classList.toggle('done', !!S.sent); $('send').textContent = S.sent ? '✓ Отправлено учителю' : 'Отправить учителю';
+    if (all && !S.sent) $('smsg').textContent = rOk ? 'Все этапы сданы — отправьте результат учителю.' : 'Ответьте на вопрос рефлексии — после этого можно отправить результат учителю.';
+  }
+
+  /* ---------- разбор работы для ученика: статистика по навыкам, комментарий, рефлексия ---------- */
+  function recOf() { var R = window.CMU_REC || {}, r = R[api.L.code]; return r && r.map && r.skills ? r : null; }
+  function skillRows() {
+    var REC = recOf(), o = {}, order = [], stars = [];
+    foList().forEach(function (i) {
+      var sn = S.snap[i], tp = sn && sn.tp; if (!tp) return;
+      var m = REC ? (REC.map[i + 1] || []) : [], g = 0;
+      tp.forEach(function (x) {
+        if (x[3]) return;                                      /* бонус — не в статистике */
+        var ix = g++; if (x[2]) { stars.push({ lv: x[2], got: x[0], max: x[1] }); return; }
+        var id = REC ? (m[ix] || m[m.length - 1]) : 'st' + i, sk = REC && REC.skills[id];
+        if (REC && !sk) return;
+        if (!o[id]) { o[id] = { n: sk ? sk.n : api.L.stages[i].title, rep: sk ? sk.rep : '', got: 0, max: 0 }; order.push(id); }
+        o[id].got += x[0]; o[id].max += x[1];
+      });
+    });
+    return { rows: order.map(function (id) { var r = o[id]; r.id = id; r.p = r.max ? r.got / r.max : 0; r.c = r.p >= 0.999 ? 'g' : r.p >= 0.5 ? 'a' : 'r'; return r; }), stars: stars };
+  }
+  function bal(n) { var a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'балла' : 'баллов'; }
+  function listN(a) { return a.map(function (r) { return '«' + esc(r.n) + '»'; }).join(', '); }
+  /* где именно ошибки: «Э2 · вопрос 1 (2 из 4)» по навыку */
+  function wrongWhere() {
+    var REC = recOf(), o = {}, map = [];
+    foList().forEach(function (i) {
+      var tp = S.snap[i] && S.snap[i].tp; if (!tp) return; var m = REC ? (REC.map[i + 1] || []) : [], g = 0, cells = [];
+      tp.forEach(function (x, q) { if (x[3]) return; var ix = g++, id = x[2] ? 'star' + x[2] : REC ? (m[ix] || m[m.length - 1]) : 'st' + i;
+        cells.push({ q: q + 1, got: x[0], max: x[1], star: x[2] });
+        if (x[0] < x[1] && !x[2]) (o[id] = o[id] || []).push('этап ' + (i + 1) + ', вопрос ' + (q + 1) + (x[0] ? ' (' + x[0] + ' из ' + x[1] + ')' : '')); });
+      map.push({ i: i, cells: cells });
+    });
+    return { by: o, map: map };
+  }
+  var FX = '';
+  $('fxb').onclick = function (e) { var b = e.target.closest('.fxt'); if (!b) return; FX = b.dataset.p; drawAnalysis(); };
+  function closeAnl() { FX = ''; drawAnalysis(); }
+  $('anlx').onclick = closeAnl; $('anlok').onclick = closeAnl;
+  $('anlsw').onclick = function () { FX = FX === 'a' ? 'r' : 'a'; drawAnalysis(); $('anl').querySelector('.mbox').scrollTop = 0; };
+  $('anl').onclick = function (e) { if (e.target === this) closeAnl(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && FX) closeAnl(); });
+  function drawAnalysis() {
+    var d = skillRows(), R = d.rows; if (!R.length) { $('fxb').classList.add('hidden'); $('anlc').innerHTML = ''; $('anl').classList.add('hidden'); document.body.style.overflow = ''; return; }
+    var W = wrongWhere(), REC = recOf(), mk = mark();
+    var G = R.filter(function (r) { return r.c === 'g'; }), A = R.filter(function (r) { return r.c === 'a'; }), B = R.filter(function (r) { return r.c === 'r'; });
+    var st1 = d.stars.filter(function (x) { return x.lv === 1; })[0], st2 = d.stars.filter(function (x) { return x.lv === 2; })[0];
+    /* левая колонка: умения и ответы */
+    var h = '<div class="anl"><h3>Разбор моей работы</h3><div class="lead">Сколько баллов получено по каждому умению. <span class="lg g">●</span> получается <span class="lg a">●</span> повторить <span class="lg r">●</span> отработать</div><div class="anlg"><div>';
+    R.forEach(function (r) { h += '<div class="sk ' + r.c + '"><span class="dot"></span><span class="nm">' + esc(r.n) + '</span><span class="bar"><i style="width:' + Math.round(r.p * 100) + '%"></i></span><span class="v">' + r.got + ' из ' + r.max + ' ' + bal(r.max) + '</span></div>'; });
+    if (d.stars.length) h += '<div class="stars">' + d.stars.map(function (x) { var ok = x.got === x.max;
+      return '<span class="' + (ok ? 'y' : '') + '">' + (x.lv === 2 ? '★★ высокий уровень' : '★ повышенный уровень') + ': ' + (ok ? 'выполнено' : x.got ? 'частично' : 'не выполнено') + '</span>'; }).join('') + '</div>';
+    h += '</div><div><div class="amap"><div class="htitle" style="margin:0 0 8px">Мои ответы по этапам</div>' + W.map.map(function (e) {
+      return '<div class="ar"><span class="et">Этап ' + (e.i + 1) + '</span>' + e.cells.map(function (c) { var k = c.got === c.max ? 'y' : c.got ? 'p' : 'n';
+        return '<span class="ac ' + k + '" title="' + (c.star ? '★'.repeat(c.star) + ' ' : '') + 'Вопрос ' + c.q + ': ' + c.got + ' из ' + c.max + '">' + (c.star ? '★'.repeat(c.star) : c.q) + '<i>' + (k === 'y' ? '✓' : k === 'p' ? c.got + '/' + c.max : '✗') + '</i></span>'; }).join('') + '</div>'; }).join('') + '</div>';
+    var c = [];
+    if (!A.length && !B.length) c.push('Все базовые умения урока освоены.'); else if (G.length) c.push('<b>Хорошо получается:</b> ' + listN(G) + '.');
+    if (B.length) c.push('<b>Западает:</b> ' + listN(B) + ' — здесь потеряно больше половины баллов.');
+    if (A.length) c.push('<b>Есть ошибки:</b> ' + listN(A) + ' — основа понятна, нужна точность.');
+    h += '<div class="cmt">' + c.join(' ') + '</div></div></div></div>';
+    /* правая колонка: что делать, чтобы улучшить ФО */
+    var p = '<div class="anl plan"><h3>' + (mk >= 10 ? 'Что дальше' : 'Как улучшить формативную оценку') + '</h3>';
+    var weak = B.concat(A);
+    if (weak.length) {
+      p += '<div class="lead">Работа над ошибками — по порядку, начиная с красных пунктов.</div><div class="wkg">';
+      weak.forEach(function (r, n) { var sk = REC && REC.skills[r.id], nf = sk && sk.fix ? sk.fix.length : 0;
+        p += '<div class="wk ' + r.c + '"><div class="wh"><span class="no">' + (n + 1) + '</span><b>' + esc(r.n) + '</b><span class="tg">' + (r.c === 'r' ? 'отработать' : 'повторить') + '</span></div>' +
+          (W.by[r.id] ? '<div class="wl">Ошибки: ' + W.by[r.id].join('; ') + '</div>' : '') +
+          (r.rep ? '<div class="wr"><div class="wrh">Правило</div>' + repHtml(r.rep) + '</div>' : '') +
+          '<div class="wl">Что сделать: разобрать свои ошибки по правилу' + (nf ? ', решить ' + nf + ' ' + (nf < 5 ? 'задания' : 'заданий') + ' маршрута доработки' : '') + (api.L.trainer ? ' и задания тренажёра на эту тему' : '') + '.</div></div>'; });
+      p += '</div><div class="htitle" style="margin:12px 0 4px">Порядок работы над ошибками</div><ol class="steps"><li>Прочитайте правила и найдите, где ошиблись: этапы и вопросы указаны выше.</li>' + (api.L.trainer ? '<li>Потренируйтесь в тренажёре по этим темам — там можно ошибаться и пробовать снова.</li>' : '') + '' +
+        '<li>Пройдите маршрут доработки, который выдаст учитель: в нём задания только по вашим ошибкам. Его результат учитель учитывает, чтобы исправить ФО.</li></ol>';
+    } else p += '<div class="lead">Ошибок в базовых заданиях нет.</div>';
+    var up = [];
+    var upT = {}; api.L.stages.forEach(function (st) { st.tasks.forEach(function (t) { if (t.star && t.up) upT[t.star] = t.up; }); });
+    if (st1 && st1.got < st1.max) up.push('<b>' + (st2 ? 'На 9:' : 'На 9 и 10:') + '</b> задание ★' + (upT[1] ? ' — ' + upT[1] : '.'));
+    if (st2 && st2.got < st2.max) up.push('<b>На 10:</b> задание ★★' + (upT[2] ? ' — ' + upT[2] : '.'));
+    if (up.length) p += '<div class="up"><div class="htitle" style="margin:4px 0 6px">Следующий уровень</div>' + up.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>';
+    if (!weak.length && !up.length) p += '<div class="up"><div>Все задания, включая ' + (st2 ? '★ и ★★' : 'задание ★') + ', выполнены. Можно помочь однокласснику разобраться с тем, что у него не получилось.</div></div>';
+    p += '</div>';
+    $('anlc').innerHTML = FX === 'a' ? h : FX === 'r' ? p : '';
+    $('anl').classList.toggle('hidden', !FX); document.body.style.overflow = FX ? 'hidden' : '';
+    $('anlsw').textContent = FX === 'a' ? '🎯 Рекомендации к улучшению ФО →' : '← 📊 Анализ работы';
+    document.querySelectorAll('#fxb .fxt').forEach(function (b) { b.classList.toggle('on', b.dataset.p === FX); });
+  }
+  var MOODS = ['🟢 Всё понятно, могу объяснить другому', '🟡 В целом понятно, но ещё ошибаюсь', '🔴 Пока непонятно, нужна помощь'];
+  function drawRefl() {
+    var R = skillRows().rows, lock = S.sent, f = S.refl;
+    var hard = R.map(function (r) { return r.n; }).concat(['Ничего не было трудным']);
+    var h = '<div class="rfl"><h3>Рефлексия</h3>' +
+      '<div class="q">Как я понял тему урока? <span class="req">*</span></div><div class="ch" data-k="mood">' + MOODS.map(function (m, j) { return '<button type="button" data-j="' + j + '" class="' + (f.mood === j ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '>' + m + '</button>'; }).join('') + '</div>' +
+      (hard.length > 1 ? '<div class="q">Что было самым трудным? <span style="font-weight:400;color:var(--muted)">(можно выбрать несколько)</span></div><div class="ch" data-k="hard">' + hard.map(function (m) { return '<button type="button" data-v="' + esc(m) + '" class="' + (f.hard.indexOf(m) >= 0 ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '>' + esc(m) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="q">Мой вопрос учителю <span style="font-weight:400;color:var(--muted)">(необязательно)</span></div><textarea id="rq" maxlength="300" placeholder="Что осталось непонятным?"' + (lock ? ' disabled' : '') + '>' + esc(f.q) + '</textarea></div>';
+    var box = $('refl'), ta = document.activeElement && document.activeElement.id === 'rq';
+    if (ta) return;                                            /* не перерисовывать во время ввода */
+    box.innerHTML = h;
+  }
+  $('refl').onclick = function (e) {
+    var b = e.target.closest('.ch button'); if (!b || S.sent) return; var k = b.parentNode.dataset.k, f = S.refl;
+    if (k === 'mood') f.mood = +b.dataset.j;
+    else { var v = b.dataset.v, none = 'Ничего не было трудным';
+      if (v === none) f.hard = f.hard.indexOf(none) >= 0 ? [] : [none];
+      else { f.hard = f.hard.filter(function (x) { return x !== none; }); var j = f.hard.indexOf(v); if (j >= 0) f.hard.splice(j, 1); else f.hard.push(v); } }
+    save(); update();
+  };
+  $('refl').oninput = function (e) { if (e.target.id === 'rq') { S.refl.q = e.target.value; save(); } };
+  function reflText() { var f = S.refl; if (f.mood === null) return '';
+    return MOODS[f.mood].replace(/^\S+\s/, '') + (f.hard.length ? '; трудно: ' + f.hard.join(', ') : '') + (f.q.trim() ? '; вопрос: ' + f.q.trim() : ''); }
+
+  /* ---------- СОР / СОЧ: ворота, таймер, уходы со страницы, автосохранение, отправка в таблицу СОР ---------- */
+  var SORT = null, SORI = -1, SORO = null, SORM = null;
+  function sorKey() { return (C.TEST ? 'cmu-test-sor|' : 'cmu-sor|') + api.L.sor.id + '|' + S.cls + '|' + norm(S.name); }
+  function sorLoad() { if (isTest()) return SORM || {}; try { return JSON.parse(store(sorKey()) || 'null') || {}; } catch (e) { return {}; } }
+  function sorSave(o) { if (isTest()) SORM = o; else store(sorKey(), JSON.stringify(o)); }
+  function mmss(ms) { var t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function kindOf() { return (api.L.sor && api.L.sor.kind) || 'СОР'; }
+  /* состояние ответа задания — для автосохранения (выбор, краткий ответ, проходы, сборка, пропуски) */
+  function tState(t) {
+    if (t.state) return { x: t.state() };
+    if (t.on && t.draw) return { m: t.on.slice() };
+    if (t.box && 'sel' in t) return { c: t.sel };
+    if (t.inp) return { v: t.inp.value };
+    if (t.rows && t.draw) return { r: t.rows };
+    if (t.picked && t.draw) return { p: t.picked.slice() };
+    if (typeof t.gaps === 'function') return { g: t.gaps().map(function (x) { return x.value; }) };
+    return null;
+  }
+  function tRestore(t, d) {
+    if (!d) return;
+    if (d.x && t.restore) { t.restore(d.x); return; }
+    if (d.m && t.on && t.draw) { t.on.length = 0; d.m.forEach(function (x) { t.on.push(x); }); t.draw(); return; }
+    if (d.c != null && t.box) { var b = t.box.querySelector('.opt[data-j="' + d.c + '"]'); if (b) b.click(); }
+    else if (d.v != null && t.inp) t.inp.value = d.v;
+    else if (d.r && t.rows && t.draw) { d.r.forEach(function (row, k) { if (k < t.rows.length) t.rows[k] = row; }); t.draw(); }
+    else if (d.p && t.picked && t.draw) { t.picked.length = 0; d.p.forEach(function (x) { t.picked.push(x); }); t.draw(); }
+    else if (d.g && typeof t.gaps === 'function') t.gaps().forEach(function (x, k) { x.value = d.g[k] || ''; x.style.width = Math.max(4, x.value.length + 2) + 'ch'; });
+  }
+  function sorKeep() { if (SORI < 0 || !SORO) return; var st = api.L.stages[SORI]; SORO.ans = st._tasks.map(function (t) { try { return tState(t); } catch (e) { return null; } }); sorSave(SORO); }
+  /* версия СОР для учащихся с ООП: учитель отмечает учеников в панели (монитор СОР), таблица СОР отвечает oop: true при старте.
+     Задания ООП — st.oopTasks (то же число заданий, те же баллы и критерии). На ПК учителя для проверки — адрес с ?oop=1 */
+  function sorOopWanted() { if (sorLoad().oop) return true; if (TPC || C.TEST || isTest()) { try { return new URLSearchParams(location.search).get('oop') === '1'; } catch (e) {} } return false; }
+  function sorOopSwap(st) { st.tasks = st.oopTasks.slice(); st._isOop = true; st._shuf = false; }
+  function sorOopRerender(i) {
+    var st = api.L.stages[i], sec = $('st' + i), foot = sec.querySelector('.stfoot');
+    foot.appendChild($('sm' + i)); foot.appendChild($('sb' + i));
+    if (st._gate) { st._gate.remove(); st._gate = null; }
+    st._body.querySelectorAll('.sorwrap,.split').forEach(function (n) { n.remove(); });
+    var hi = sec.querySelector('.hintro'); if (hi) hi.remove();
+    sorOopSwap(st); st._tasks = []; st._rendered = false; st._wrap = null; renderStage(i);
+  }
+  function sorGate(i) {
+    var st = api.L.stages[i], P = api.L.sor || {}, kind = kindOf();
+    if (S.pts[i] !== null) { sorDone(i); sorResetCheck(i); return; }
+    if (st._gate || SORI === i) return;
+    var o = sorLoad(), g = el('div', 'sorgate');
+    st._gate = g; var sw = st._wrap || st._split; sw.parentNode.insertBefore(g, sw); sw.classList.add('scr-off');
+    var nq = st._steps.length, mins = o.min || P.minutes;
+    function li(a) { return (a || []).map(function (x) { return '<li>' + x + '</li>'; }).join(''); }
+    var crit = (P.crit || []).map(function (c, k) { return '<tr><td><b>К' + (k + 1) + '</b></td><td>' + esc(c) + '</td><td class="m">' + ((P.critMax || [])[k] || '') + '</td></tr>'; }).join('');
+    g.className = 'sorgate sorinfo';
+    g.innerHTML = '<div class="sgk">' + esc(kind === 'СОЧ' ? 'СУММАТИВНОЕ ОЦЕНИВАНИЕ ЗА ЧЕТВЕРТЬ' : 'СУММАТИВНОЕ ОЦЕНИВАНИЕ ЗА РАЗДЕЛ №' + (P.no || '')) + '. ' + esc((P.quarter || '') + ' ЧЕТВЕРТЬ') + '</div>' +
+      '<div class="sgt">' + esc(P.section || P.title || kind) + '</div>' +
+      '<div class="sgnums"><span><b>' + nq + '</b>заданий</span><span><b>' + st.max + '</b>баллов</span><span><b>' + mins + '</b>минут</span>' + (st._isOop ? '<span><b>ООП</b>ваш вариант</span>' : api.L.variants ? '<span><b>' + (S.V + 1) + '</b>ваш вариант</span>' : '') + '</div>' +
+      '<div class="sgcols sg3"><div>' + (P.topics ? '<div class="sgh">Темы</div><ul>' + li(P.topics.map(esc)) + '</ul>' : '') +
+      (P.goals ? '<div class="sgh">Цели обучения</div><ul class="sgg">' + li(P.goals.map(function (x) { var m = String(x).match(/^(\S+)\s+(.*)$/); return m ? '<span class="code">' + esc(m[1]) + '</span>' + esc(m[2]) : esc(x); })) + '</ul>' : '') +
+      (P.levels ? '<div class="sgh">Уровни мыслительных навыков</div><p>' + esc(P.levels) + '</p>' : '') + '</div>' +
+      '<div>' + (crit ? '<div class="sgh">Критерии оценивания</div><table class="sgct"><tr><th></th><th>Обучающийся</th><th>Баллы</th></tr>' + crit + '</table>' : '') + '</div><div>' +
+      '<div class="sgh">Правила</div><ol class="sgr">' + li([REMOTE ? 'Не уходите со страницы: каждый уход (другое приложение или вкладка, свайп, блокировка экрана) фиксируется. <b>После ' + leaveMax() + '-го ухода работа сдаётся автоматически</b> с теми ответами, что уже даны.' : 'Работа выполняется в <b>полноэкранном режиме</b>. При выходе из него работа блокируется, пока вы не вернётесь, — время при этом идёт, а выход фиксируется. <b>После ' + leaveMax() + '-го выхода или ухода со страницы работа сдаётся автоматически.</b>',
+        'Задания идут вперемешку, у каждого свой порядок. Переходить между заданиями можно по номерам вверху.',
+        'Таймер — вверху страницы. Когда время выйдет, работа сдастся сама.',
+        'Есть <b>калькулятор и черновик</b> — кнопка вверху страницы. Черновик не проверяется.',
+        'Ответы сохраняются сами: если страница закроется, откройте её снова и нажмите «Продолжить».',
+        'Попытка одна — пересдать нельзя. Подсказок нет. После сдачи будет видно только, какие задания выполнены верно.']) + '</ol></div></div>' +
+      '<button class="pill" id="sgGo" type="button">' + (o.start ? 'Продолжить ' + kind + ' →' : 'Начать ' + kind + ' →') + '</button><div class="sgmsg" id="sgMsg"></div>';
+    /* версия ООП: если учитель отметил ученика в панели, сразу показываем её (ещё до «Начать») */
+    if (st.oopTasks && !st._isOop && !o.start && !TPC && C.SOR_ENDPOINT) jsonp({ action: 'sorstate', id: P.id, cls: S.cls, fio: S.name }, function (d) {
+      if (d && d.ok && d.oop && !st._isOop && st._gate === g) { var o2 = sorLoad(); o2.oop = true; sorSave(o2); sorOopRerender(i); }
+    }, function () {}, C.SOR_ENDPOINT);
+    $('sgGo').onclick = function () {
+      goFs();
+      if (o.start && (isTest() || C.TEST)) { sorRun(i); return; }
+      var b = this; b.disabled = true; $('sgMsg').textContent = 'Проверяю, открыт ли ' + kind + '…';
+      jsonp({ action: 'sorstate', id: P.id, cls: S.cls, fio: S.name }, function (d) {
+        b.disabled = false;
+        if (d && d.ok && (+d.rs || 0) > (o.rs || 0)) { o = { rs: +d.rs }; sorSave(o); }       /* учитель сбросил результат — начинаем с чистого листа */
+        else if (o.start && d && d.ok) { sorRun(i); return; }
+        if (!d || !d.ok) { $('sgMsg').textContent = 'Таблица ' + kind + ' ответила ошибкой: ' + (d && d.error || 'неизвестно') + '. Сообщите учителю.'; return; }
+        if (d.done && !isTest() && !TPC) { $('sgMsg').innerHTML = '<b>Вы уже сдали этот ' + kind + '</b>' + (d.score != null ? ': ' + d.score + ' из ' + d.max + ' баллов' : '') + '. Пересдать нельзя.'; return; }
+        if (!d.open && !C.TEST && !isTest() && !TPC) { $('sgMsg').innerHTML = '<b>Учитель ещё не открыл ' + kind + '.</b> Подождите и нажмите кнопку ещё раз.'; return; }
+        if (d.oop && st.oopTasks && !st._isOop) { sorOopRerender(i); sorBegin(i, d.minutes || P.minutes, d.extra, true); return; }
+        sorBegin(i, d.minutes || P.minutes, d.extra, st._isOop);
+      }, function () { b.disabled = false; if (o.start) { sorRun(i); return; } if (REMOTE) { $('sgMsg').innerHTML = '<b>Нет связи с интернетом.</b> Проверьте подключение и нажмите кнопку ещё раз.'; return; } $('sgMsg').textContent = 'Нет связи с таблицей ' + kind + ': время засекается на этом компьютере.'; sorBegin(i, P.minutes, 0, st._isOop); }, C.SOR_ENDPOINT || '');
+    };
+  }
+  function sorBegin(i, min, extra, oop) { var o0 = sorLoad(), o = { rs: o0.rs || 0 }; if (oop || o0.oop) o.oop = true; o.start = Date.now(); o.min = +min || 20; o.extra = +extra || 0; o.leaves = 0; sorSave(o); sorRun(i); }
+  /* сообщить учителю, на каком задании ученик; получить добавленное время */
+  function sorBeat(i, left) {
+    if (!SORO || isTest() || C.TEST || TPC) return; var st = api.L.stages[i], ans = st._tasks.filter(function (t) { return t.empty && !t.empty(); }).length;
+    var pl = { id: api.L.sor.id, cls: S.cls, fio: S.name, st: 'writing', q: (st._step || 0) + 1, ans: ans, n: st._tasks.length, leaves: SORO.leaves || 0, alarms: SORO.alarms || 0, left: Math.round(left / 1000) };
+    jsonp({ action: 'sorbeat', payload: JSON.stringify(pl) }, function (d) {
+      if (!d || !d.ok || SORI < 0) return; var ex = +d.extra || 0;
+      if ((+d.rs || 0) > (SORO.rs || 0)) { sorWipe(i, +d.rs); return; }
+      if (ex !== (SORO.extra || 0)) { var plus = ex - (SORO.extra || 0); SORO.extra = ex; sorSave(SORO); if (plus > 0) { var w = $('sorWarn'); w.innerHTML = '<b>⏱ Учитель добавил ' + plus + ' мин</b>'; w.classList.remove('hidden'); clearTimeout(w._t); w._t = setTimeout(function () { w.classList.add('hidden'); }, 5000); } }
+    }, function () {}, C.SOR_ENDPOINT || '');
+  }
+  /* учитель сбросил результат: стереть начатую/сданную работу СОР на этом компьютере и вернуться к стартовому экрану */
+  function sorWipe(i, rs) {
+    sorSave({ rs: rs }); S.pts[i] = null; if (S.snap) S.snap[i] = null; save();
+    alert('Учитель сбросил результат ' + kindOf() + '. Работа начнётся заново.'); location.reload();
+  }
+  function sorResetCheck(i) {
+    if (isTest() || C.TEST || !api.L.sor) return; var o = sorLoad();
+    jsonp({ action: 'sorstate', id: api.L.sor.id, cls: S.cls, fio: S.name }, function (d) { if (d && d.ok && !d.done && (+d.rs || 0) > (o.rs || 0)) sorWipe(i, +d.rs); }, function () {}, C.SOR_ENDPOINT || '');
+  }
+  function sorRun(i) {
+    var st = api.L.stages[i]; SORO = sorLoad(); if (!SORO.start) return;
+    if (st._gate) { st._gate.remove(); st._gate = null; }
+    (st._wrap || st._split).classList.remove('scr-off');
+    if (!S.started) { S.started = true; lockWho(); }
+    if (SORO.ans) st._tasks.forEach(function (t, k) { try { tRestore(t, SORO.ans[k]); } catch (e) {} });
+    showStep(i, 0);
+    SORI = i; var tm = $('sorTm'), n = 0; tm.classList.remove('hidden'); $('score').classList.add('hidden');
+    document.body.classList.add('sorOn'); $('sorCalcBtn').classList.remove('hidden'); $('cDraft').value = SORO.draft || ''; setTimeout(fsCheck, 400);
+    function tick() {
+      var left = SORO.start + (SORO.min + (SORO.extra || 0)) * 60000 - Date.now();
+      tm.textContent = '⏱ ' + mmss(left); tm.classList.toggle('low', left < 180000); sorAnsDraw(i);
+      if (++n % 3 === 0) sorKeep();
+      if (n % 20 === 1) sorBeat(i, left);
+      if (left <= 0) { sorKeep(); submitStage(i, true); }
+    }
+    clearInterval(SORT); SORT = setInterval(tick, 1000); tick();
+  }
+  function sorAnsDraw(i) {
+    var st = api.L.stages[i], n = 0, nav = st._nav;
+    var spans = nav ? nav.querySelectorAll('span[data-k]') : [];
+    st._tasks.forEach(function (t, q) { var ok = t.empty ? !t.empty() : false; if (ok) n++; if (spans[q]) spans[q].classList.toggle('ans', ok); });
+    var a = $('sorAns'); a.textContent = 'Отвечено ' + n + ' из ' + st._tasks.length; a.classList.remove('hidden');
+  }
+  function sorStop() { sorKeep(); clearInterval(SORT); SORT = null; SORI = -1; $('sorTm').classList.add('hidden'); $('score').classList.remove('hidden');
+    $('sorCalcBtn').classList.add('hidden'); $('sorAns').classList.add('hidden'); document.body.classList.remove('sorOn'); calcShow(false); $('sorLock').classList.add('hidden'); }
+  /* ---------- полноэкранный режим: выход блокирует СОР ---------- */
+  function isFs() { if (REMOTE) return true; return !!document.fullscreenElement || (window.innerHeight >= screen.height - 4 && window.innerWidth >= screen.width - 4); }
+  function goFs() { if (TPC) return; try { var de = document.documentElement; if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().then(kbLock).catch(function () {}); else kbLock(); } catch (e) {} }
+  var FSL = false;
+  function fsCheck() {
+    if (SORI < 0) { FSL = false; $('sorLock').classList.add('hidden'); return; }
+    var bad = !TPC && !isFs();
+    if (bad && !FSL && SORO) { FSL = true; SORO.leaves = (SORO.leaves || 0) + 1; SORO.lastLeave = Date.now(); sorSave(SORO); if (!leaveLimit('Выход из полноэкранного режима зафиксирован')) sorAlarm('Выход из полноэкранного режима зафиксирован', 'Работа заблокирована до возврата. ' + leftWord()); }
+    if (!bad) FSL = false;
+    $('sorLock').classList.toggle('hidden', !bad);
+    if (bad) $('sorLockN').textContent = SORO ? SORO.leaves : '';
+  }
+  document.addEventListener('fullscreenchange', function () { setTimeout(fsCheck, 150); });
+  window.addEventListener('resize', function () { setTimeout(fsCheck, 250); });
+  /* ---------- калькулятор и черновик ---------- */
+  function calcShow(on) { $('sorCalc').classList.toggle('hidden', !on); document.body.classList.toggle('calcOn', !!on); if (on) setTimeout(function () { $('cDisp').focus(); }, 30); }
+  var CE = '', CR = '';
+  function calcDraw() { $('cExpr').textContent = CE || '0'; $('cRes').textContent = CR; }
+  function calcEval() {
+    var e = CE.replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/\^/g, '**');
+    if (!e) return; if (!/^[0-9+\-*/().\s]+$/.test(e)) { CR = 'Ошибка'; calcDraw(); return; }
+    try { var v = Function('"use strict";return (' + e + ')')(); CR = isFinite(v) ? '= ' + String(Math.round(v * 1e10) / 1e10).replace('.', ',') : 'Деление на 0'; } catch (er) { CR = 'Ошибка в записи'; }
+    calcDraw();
+  }
+  function calcKey(k) {
+    if (k === 'C') { CE = ''; CR = ''; }
+    else if (k === '⌫') CE = CE.slice(0, -1);
+    else if (k === '=') return calcEval();
+    else { if (CR && /^[0-9(]$/.test(k)) { CE = ''; } if (CR && /^[+\-×÷^]$/.test(k)) CE = CR.replace('= ', '').replace(',', '.'); CR = ''; CE += k; }
+    calcDraw();
+  }
+  $('sorCalcBtn').onclick = function () { calcShow($('sorCalc').classList.contains('hidden')); };
+  $('cClose').onclick = function () { calcShow(false); };
+  /* окно калькулятора перетаскивается за заголовок */
+  (function () {
+    var box = $('sorCalc'), h = $('cDrag'), sx, sy, bx, by, on = false;
+    function z() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; }
+    h.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; on = true; var r = box.getBoundingClientRect(), k = z(); sx = e.clientX; sy = e.clientY; bx = r.left / k; by = r.top / k; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+    h.addEventListener('pointermove', function (e) { if (!on) return; var k = z(), W = innerWidth / k, H = innerHeight / k;
+      var x = Math.max(0, Math.min(W - box.offsetWidth, bx + (e.clientX - sx) / k)), y = Math.max(0, Math.min(H - box.offsetHeight - 4, by + (e.clientY - sy) / k));
+      box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.right = 'auto'; });
+    h.addEventListener('pointerup', function () { on = false; });
+  })();
+  $('cKeys').onclick = function (e) { var b = e.target.closest('button[data-k]'); if (b) { calcKey(b.dataset.k); $('cDisp').focus(); } };
+  $('cDisp').addEventListener('keydown', function (e) {
+    var m = { '*': '×', '/': '÷', 'Enter': '=', '=': '=', 'Backspace': '⌫', 'Delete': 'C', 'Escape': 'C', ',': ',', '.': ',' }, k = e.key;
+    if (/^[0-9+\-()^]$/.test(k)) { calcKey(k); e.preventDefault(); } else if (m[k]) { calcKey(m[k]); e.preventDefault(); }
+  });
+  $('cToDraft').onclick = function () { if (!CR || !/^=/.test(CR)) return; var d = $('cDraft'); d.value += (d.value && !/\n$/.test(d.value) ? '\n' : '') + (CE || '') + ' ' + CR + '\n'; d.dispatchEvent(new Event('input', { bubbles: true })); };
+  $('cDraft').addEventListener('input', function () { if (SORO) { SORO.draft = $('cDraft').value; sorSave(SORO); } });
+  function sorLeave() {
+    if (TPC || SORI < 0 || !SORO || api._dlg) return; var t = Date.now(); if (t - (SORO.lastLeave || 0) < 2000) return;
+    SORO.lastLeave = t; SORO.leaves = (SORO.leaves || 0) + 1; sorSave(SORO);
+    var ttl = Date.now() - ALT_T < 1500 ? 'Переключение окон (Alt + Tab) зафиксировано' : 'Уход со страницы зафиксирован';
+    if (!leaveLimit(ttl)) sorAlarm(ttl, 'Уходов: ' + SORO.leaves + '. ' + leftWord());
+  }
+  /* автосдача: после LEAVE_MAX-го ухода со страницы (свайп, другое приложение/вкладка, блокировка экрана, выход из полноэкранного режима) СОР сдаётся сам */
+  function leaveMax() { return +((api.L && api.L.sor && api.L.sor.leaveMax) || C.SOR_LEAVE_MAX || 3); }
+  function leftWord() { var r = leaveMax() - (SORO.leaves || 0); return r === 1 ? 'Следующий уход — и работа будет сдана автоматически.' : 'До автоматической сдачи осталось уходов: ' + r + '.'; }
+  function leaveLimit(ttl) {
+    if (!SORO || SORI < 0 || (SORO.leaves || 0) < leaveMax()) return false;
+    var i = SORI; SORO.autoLeave = true; sorSave(SORO); sorKeep();
+    sorAlarm(ttl, 'Это ' + SORO.leaves + '-й уход — работа сдана автоматически.');
+    setTimeout(function () { submitStage(i, true); }, 30); return true;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sorLeave(); });
+  /* во время СОР: без копирования, вставки, контекстного меню, печати, исходного кода и инструментов разработчика */
+  ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (SORI >= 0 && !TPC) e.preventDefault(); }, true); });
+  /* предупреждения о запрещённых клавишах во время СОР */
+  var ALT_T = 0;
+  function sorAlarm(t, sub) {
+    var w = $('sorWarn'); w.innerHTML = '<b>⚠ ' + esc(t) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+    w.classList.remove('hidden'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop');
+    clearTimeout(w._t); w._t = setTimeout(function () { w.classList.add('hidden'); }, 5000);
+    if (SORO) { SORO.alarms = (SORO.alarms || 0) + 1; sorSave(SORO); }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (SORI < 0 || TPC) return; var k = (e.key || '').toLowerCase(), c = e.ctrlKey, m = e.metaKey || k === 'meta' || k === 'os', inp = /INPUT|TEXTAREA/.test((e.target || {}).tagName || '');
+    var msg = null;
+    if (e.altKey && k !== 'alt') ALT_T = 0; if (k === 'alt') ALT_T = Date.now();
+    if (m && k === 'e') msg = ['Попытка открыть проводник (Win + E) заблокирована'];
+    else if (m && k === 'tab') msg = ['Попытка переключить окна (Win + Tab) заблокирована'];
+    else if (m && k === 'd') msg = ['Попытка свернуть окна (Win + D) заблокирована'];
+    else if (m && (k === 'r' || k === 's')) msg = ['Попытка открыть «Выполнить» / поиск заблокирована'];
+    else if (k === 'meta' || k === 'os') msg = ['Клавиша Windows во время СОР запрещена', 'Меню «Пуск» и проводник недоступны'];
+    else if (e.altKey && k === 'tab') msg = ['Попытка переключить окна (Alt + Tab) заблокирована'];
+    else if (e.altKey && k === 'f4') msg = ['Попытка закрыть окно (Alt + F4) заблокирована'];
+    else if (k === 'escape' && !(e.target && e.target.id === 'cDisp')) msg = ['Выход из полноэкранного режима во время СОР запрещён'];
+    else if (k === 'f11') msg = ['Выход из полноэкранного режима во время СОР запрещён'];
+    else if (k === 'f12' || (c && e.shiftKey && ['i', 'j', 'c'].indexOf(k) >= 0) || (c && k === 'u')) msg = ['Инструменты разработчика во время СОР недоступны'];
+    else if (c && ['c', 'v', 'x'].indexOf(k) >= 0) msg = ['Копирование и вставка во время СОР запрещены'];
+    else if (c && ['s', 'p', 'r', 'w', 't', 'n'].indexOf(k) >= 0) msg = ['Это сочетание клавиш во время СОР запрещено'];
+    else if (k === 'f5') msg = ['Обновлять страницу во время СОР нельзя'];
+    else if (c && k === 'a' && !inp) msg = null;
+    if (msg || (c && k === 'a' && !inp)) { e.preventDefault(); e.stopPropagation(); }
+    if (msg) sorAlarm(msg[0], msg[1]);
+  }, true);
+  /* Keyboard Lock (Chrome, полноэкранный режим, безопасный адрес): перехватывает Win, Alt+Tab, Esc */
+  function kbLock() { if (TPC) return; try { if (navigator.keyboard && navigator.keyboard.lock && document.fullscreenElement) navigator.keyboard.lock().catch(function () {}); } catch (e) {} }
+  document.addEventListener('fullscreenchange', function () { if (SORI >= 0) kbLock(); });
+  window.addEventListener('blur', function () { setTimeout(sorLeave, 50); });
+  document.addEventListener('input', function () { if (SORI >= 0) sorKeep(); });
+  function sorDone(i) {
+    var st = api.L.stages[i], P = api.L.sor || {}, kind = kindOf(), r = S.snap[i] && S.snap[i].sor; if (!r) return;
+    if (st._gate) { st._gate.remove(); st._gate = null; }
+    (st._wrap || st._split).classList.add('scr-off');
+    for (var c = 0; c < (P.crit || []).length; c++) r.crit[c] = r.crit[c] || 0;
+    var box = st._sum || (st._sum = el('div', 'sorgate sorsum')); st._body.appendChild(box);
+    var last = nextAct(i) >= api.L.stages.length;
+    box.innerHTML = '<div class="sgt">' + esc(kind) + ' сдан' + (r.auto ? (r.autoLeave ? ' — после ' + leaveMax() + ' уходов со страницы работа сдана автоматически' : ' — время вышло, работа сдана автоматически') : '') + '</div><div class="sgm">' + esc(P.title || '') + '</div>' +
+      '<div class="sbig">' + r.score + '<span> из ' + r.max + ' баллов</span></div>' +
+      '<div class="scl2">' + r.cells.map(function (x, q) { var k = x[0] === x[1] ? 'y' : x[0] ? 'p' : 'n'; return '<span class="' + k + '"><b>' + (q + 1) + '</b><i>' + (k === 'y' ? '✓' : k === 'p' ? x[0] + '/' + x[1] : '✗') + '</i></span>'; }).join('') + '</div>' +
+      '<div class="sgmsg" id="sorSt' + i + '"></div><div class="sgb"><button class="pill gh hidden" id="sorRe' + i + '" type="button">Отправить ещё раз</button><button class="pill" id="sorNx' + i + '" type="button">' + (last ? 'Перейти к итогу →' : 'Далее: этап ' + (nextAct(i) + 1) + ' →') + '</button></div>';
+    $('sorNx' + i).onclick = function () { go(nextAct(i)); };
+    $('sorRe' + i).onclick = function () { sorSend(i); };
+    if (r.sent) $('sorSt' + i).textContent = '✓ Результат записан в таблицу ' + kind + '.'; else sorSend(i);
+  }
+  function sorSend(i) {
+    var r = S.snap[i].sor, P = api.L.sor, kind = kindOf(), st = $('sorSt' + i), re = $('sorRe' + i), o = SORO || sorLoad();
+    var used = o.start ? Math.min(Date.now(), o.start + (o.min + (o.extra || 0)) * 60000) - o.start : 0;
+    var pl = { id: P.id, cls: S.cls, fio: S.name, correct: r.correct, score: r.score, max: r.max, crit: r.crit, leaves: o.leaves || 0, time: r.time || (r.time = mmss(used)), auto: r.auto, variant: (api.L.stages[i]._isOop ? 'ООП' : api.L.variants ? S.V + 1 : '') + (REMOTE ? ' · дом' : '') + (r.autoLeave ? ' · автосдача по уходам (' + (o.leaves || 0) + ')' : ''), items: r.items };
+    save();
+    if (isTest() || C.TEST) { st.textContent = (isTest() ? 'ТЕСТОВЫЙ УЧЕНИК' : 'ПРОВЕРОЧНЫЙ РЕЖИМ') + ': в таблицу ' + kind + ' ничего не отправлено. Ушло бы: ' + r.score + ' из ' + r.max + ', по критериям ' + r.crit.join(' / ') + ', уходов ' + pl.leaves + ', время ' + pl.time + '.'; return; }
+    st.textContent = 'Отправляю результат учителю…'; re.classList.add('hidden');
+    jsonp({ action: 'sorsubmit', payload: JSON.stringify(pl) }, function (d) {
+      if (d && d.ok) { r.sent = true; save(); update(); st.textContent = '✓ Результат записан в таблицу ' + kind + (d.duplicate ? ' (повторная сдача — учитель увидит её отдельно)' : '') + '.'; }
+      else { st.textContent = 'Таблица ответила ошибкой: ' + (d && d.error || 'неизвестно') + '. Нажмите «Отправить ещё раз» или сообщите учителю.'; re.classList.remove('hidden'); }
+    }, function () { st.textContent = 'Нет связи — результат сохранён на этом компьютере. Нажмите «Отправить ещё раз».'; re.classList.remove('hidden'); }, C.SOR_ENDPOINT || '');
+  }
+  function sorFin() {
+    var b = $('sorFin'), A = actList().filter(isSor); if (!A.length) { b.classList.add('hidden'); return; }
+    var r = S.snap[A[0]] && S.snap[A[0]].sor; b.classList.toggle('hidden', !r);
+    if (r) b.innerHTML = '<b>' + esc(api.L.sor.title || kindOf()) + ':</b> ' + r.score + ' из ' + r.max + ' баллов <span>— выставляется отдельно, в формативную оценку не входит</span>';
+  }
+
+  /* ---------- сохранение прогресса (перезагрузка страницы не теряет сданные этапы) ---------- */
+  /* проверочный режим хранит прогресс отдельно — после его выключения ученики начнут с чистого листа;
+     тестовый ученик не сохраняется вовсе — после «Новый ученик» он всегда начинает заново */
+  function isTest() { return C.TEST_NAME && norm(S.name) === norm(C.TEST_NAME); }
+  function key() { return (C.TEST ? 'cmu-test|' : 'cmu|') + api.L.code + '|' + S.cls + '|' + norm(S.name); }
+  function save() { if (isTest()) return; store(key(), JSON.stringify({ pts: S.pts, ans: S.ans, snap: S.snap, bonus: S.bonus, oop: S.oop, sent: S.sent, refl: S.refl, rs: S.rs || 0 })); }
+
+  /* ---------- отправка ---------- */
+  var last = null;
+  $('send').onclick = function () {
+    if (S.sent) return;
+    var L = api.L, mk = mark(); if (S.refl.mood === null) return; S.sent = true; save(); $('send').disabled = true; update();
+    var vn = L.variants ? ' · вариант ' + (S.V + 1) : '';
+    last = { 'class': S.cls, name: S.name, lessonCode: L.code, lessonTitle: L.journalTitle || L.topic, points: sendPts(), answers: S.ans.filter(function (x, i) { return !isSor(i); }), sum: sum(), min: 0, max: api.MAX, mark: mk, reflection: reflText(), sentAt: new Date().toLocaleString('ru-RU') };
+    $('save').classList.remove('hidden'); $('next').classList.remove('hidden');
+    if (!configured) { msg('bad', 'Журнал не подключён. Нажмите «Сохранить результат файлом» и сообщите учителю.'); return; }
+    if (C.TEST_NAME && norm(S.name) === norm(C.TEST_NAME)) { msg('mut', 'ТЕСТОВЫЙ УЧЕНИК: в журнал ничего не отправлено. Ушло бы: баллы ' + last.points.join(' / ') + ', сумма ' + last.sum + ' из ' + last.max + ', ФО ' + mk + '.'); return; }
+    if (C.TEST) { msg('mut', 'ПРОВЕРОЧНЫЙ РЕЖИМ: в журнал ничего не отправлено. Ушло бы: баллы ' + last.points.join(' / ') + ', сумма ' + last.sum + ' из ' + last.max + ', ФО ' + mk + '.'); return; }
+    msg('mut', 'Отправляю в журнал…');
+    var snap = { v: 1, code: L.code, title: (L.journalTitle || L.topic) + (L.title ? ' · ' + L.title : (L.lessonNo ? ' · урок ' + L.lessonNo : '')) + vn + (S.oop ? ' · с опорами' : ''), cls: S.cls, name: S.name, sentAt: last.sentAt, sum: last.sum, max: api.MAX, mark: mk, refl: last.reflection,
+      engine: 'cmu-1', stages: S.snap.map(function (x, i) { return x || { n: i + 1, title: L.stages[i].title, max: L.stages[i].max, pts: 0, skipped: true }; }).filter(function (x, i) { return act(i) && !isSor(i); }) };
+    try { fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'snap', snap: snap }) }).catch(function () {}); } catch (e) {}
+    jsonp({ action: 'submit', payload: JSON.stringify(last) }, function (d) {
+      if (d && d.ok) msg('ok', '✓ Результат записан в журнал. ФО: ' + d.mark + (d.duplicate ? ' (повторная отправка — в журнале осталась первая)' : ''));
+      else msg('bad', 'Журнал ответил ошибкой: ' + esc(d && d.error ? d.error : 'неизвестно') + '. Сохраните результат файлом.');
+    }, function () { msg('bad', 'Нет связи с журналом. Нажмите «Сохранить результат файлом» и сообщите учителю.'); });
+  };
+  $('save').onclick = function () {
+    if (!last) return;
+    var lines = ['Класс;' + last['class'], 'Ученик;' + last.name, 'Урок;' + last.lessonTitle + ' (' + last.lessonCode + ')', 'Отправлено;' + last.sentAt,
+      'Баллы по этапам;' + last.points.join(' / '), 'Сумма;' + last.sum + ' из ' + last.max, 'ФО;' + last.mark, 'Рефлексия;' + last.reflection, ''].concat(last.answers);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = last.lessonCode + '_' + last['class'] + '_' + last.name.replace(/\s+/g, '_') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('next').onclick = function () { if (confirm('Очистить страницу для следующего ученика?')) location.reload(); };
+  function msg(c, h) { var s = $('smsg'); s.className = 'smsg ' + c; s.innerHTML = h; }
+
+  /* ---------- восстановление, если страницу перезагрузили посреди урока ---------- */
+  var _onWho = onWho;
+  onWho = function () {
+    _onWho();
+    if (!api.L || S.started || !who()) return;
+    var raw = store(key()); if (!raw) return;
+    try { var d0 = JSON.parse(raw); } catch (e) { return; }
+    /* сданная работа, а учитель сбросил результат — стираем её на этом ПК, ученик проходит урок заново */
+    if (d0 && d0.sent && configured && !C.TEST && !isTest()) {
+      jsonp({ action: 'rstate', 'class': S.cls, name: S.name, code: api.L.code }, function (r) {
+        if (r && r.ok && (+r.rs || 0) > (d0.rs || 0)) { store(key(), null); S.rs = +r.rs; msg('mut', 'Учитель сбросил результат — урок можно пройти заново.'); return; }
+        restoreGo(raw);
+      }, function () { restoreGo(raw); });
+      return;
+    }
+    restoreGo(raw);
+  };
+  function restoreGo(raw) {
+    if (S.started) return;
+    try {
+      var d = JSON.parse(raw); if (!d.pts || !d.pts.some(function (p) { return p !== null; })) return;
+      if (d.rs) S.rs = d.rs;
+      if (!confirm('Найдена начатая работа «' + S.name + '». Продолжить с того места?')) return;
+      S.started = true; lockWho(); setOop(!!d.oop); if (d.bonus) S.bonus = d.bonus; if (d.refl) S.refl = d.refl; layout();
+      d.pts.forEach(function (p, i) {
+        if (p === null) return;
+        S.pts[i] = p; S.ans[i] = d.ans[i]; S.snap[i] = d.snap[i]; renderStage(i);
+        api.L.stages[i]._tasks.forEach(function (t) { t.lock && t.lock(); });
+        $('st' + i).classList.add('done'); (function (k) { var nb = $('sb' + k), nx = nextAct(k); nb.classList.add('nextb'); nb.textContent = nx >= api.L.stages.length ? 'Перейти к итогу и шкале ФО →' : 'Далее: этап ' + (nx + 1) + ' →'; nb.onclick = function () { go(nx); }; })(i);
+        $('p' + i).textContent = p + ' / ' + api.L.stages[i].max; $('sm' + i).textContent = 'Этап сдан ранее: ' + p + ' из ' + api.L.stages[i].max;
+      });
+      S.sent = !!d.sent; if (S.sent) { msg('mut', 'Результат уже был отправлен.'); $('next').classList.remove('hidden'); }
+      update(); applyLocks();
+    } catch (e) {}
+  }
+
+  api.util = { esc: esc, norm: norm, pick: pick, el: el, hash: hash };
+  return api;
+})();
+</script>
+<script src="lessons/ktp.js"></script>
+<script src="lessons/rec.js"></script>
+<script src="modules/basic.js"></script>
+<script src="modules/sort.js"></script>
+<script src="modules/python.js"></script>
+<script src="modules/ttable.js"></script>
+<script src="modules/logic.js"></script>
+<script src="modules/excel_core.js"></script>
+<script src="modules/excel.js"></script>
+<div id="tpcBadge" class="hidden" style="position:fixed;left:.6rem;bottom:.6rem;z-index:9999;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;border-radius:999px;padding:.25rem .4rem .25rem .8rem;font:600 12px 'Segoe UI Variable','Segoe UI',sans-serif;box-shadow:0 2px 8px rgba(67,56,202,.15)">Компьютер учителя: ограничения выключены <button id="tpcSw" type="button" style="margin-left:.4rem;border:0;border-radius:999px;background:#4338ca;color:#fff;font:inherit;padding:.15rem .6rem;cursor:pointer"></button></div>
+</body>
+</html>

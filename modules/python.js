@@ -535,7 +535,7 @@
       var lines = ctx.pick(t.lines), s = inst.src(), base = t.base || 3, max = t.pts || 2;
       var got = inst.picked.map(function (i) { return inst.POOL[i]; });
       var baseOk = got.slice(0, base).join('\n') === lines.slice(0, base).join('\n');
-      var pr = ctx.pick(t.probe), job = pr ? probeRun(s, pr) : testRun(s, ctx.pick(t.fn), ctx.pick(t.tests));
+      var pr = ctx.pick(t.probe), job = t.noPy ? Promise.resolve(null) : pr ? probeRun(s, pr) : testRun(s, ctx.pick(t.fn), ctx.pick(t.tests));
       return job.then(function (r) {
         var pass = r ? (pr ? r.ok : r.got === ctx.pick(t.exp)) : got.join('\n') === lines.join('\n');
         var p = pass ? max : (baseOk ? 1 : 0), msg = pass ? 'собрано верно' : (baseOk ? (t.prog ? 'верно только начало программы — 1 б.' : 'верен только базовый случай — 1 б.') : (t.prog ? 'программа работает неверно' : 'функция не работает'));

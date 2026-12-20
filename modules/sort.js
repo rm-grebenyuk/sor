@@ -5,15 +5,15 @@
   'use strict';
   var esc = U.esc;
 
-  function bubble(a0, flag) {
+  function bubble(a0, flag, desc) {
     var a = a0.slice(), n = a.length, states = [], swaps = [], cmp = 0, sw = 0;
     for (var i = 0; i < n - 1; i++) {
       var s = 0;
-      for (var j = 0; j < n - 1 - i; j++) { cmp++; if (a[j] > a[j + 1]) { var x = a[j]; a[j] = a[j + 1]; a[j + 1] = x; s++; sw++; } }
+      for (var j = 0; j < n - 1 - i; j++) { cmp++; if (desc ? a[j] < a[j + 1] : a[j] > a[j + 1]) { var x = a[j]; a[j] = a[j + 1]; a[j + 1] = x; s++; sw++; } }
       states.push(a.slice()); swaps.push(s);
       if (flag && s === 0) break;
     }
-    var sortedAfter = 0; for (var k = 0; k < states.length; k++) if (states[k].join() === a.slice().sort(function (p, q) { return p - q; }).join()) { sortedAfter = k + 1; break; }
+    var sortedAfter = 0; for (var k = 0; k < states.length; k++) if (states[k].join() === a.slice().sort(function (p, q) { return desc ? q - p : p - q; }).join()) { sortedAfter = k + 1; break; }
     return { states: states, swaps: swaps, cmp: cmp, sw: sw, sortedAfter: sortedAfter };
   }
   /* список столбиками: done — сколько элементов в конце уже на месте; hi — индексы подсветки */
@@ -37,7 +37,7 @@
     }
     return { states: states, swaps: swaps, picks: picks, cmp: cmp, sw: sw };
   }
-  function run(t, a0) { return t.alg === 'select' ? select(a0) : t.alg === 'selectDesc' ? select(a0, true) : bubble(a0); }
+  function run(t, a0) { return t.alg === 'select' ? select(a0) : t.alg === 'selectDesc' ? select(a0, true) : t.alg === 'bubbleDesc' ? bubble(a0, false, true) : bubble(a0); }
   CMU.sort = { bubble: bubble, select: select, bars: bars };
 
   var css = '.sbars{display:flex;gap:8px;align-items:flex-end;margin:6px 0 4px}.sb{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:38px}' +

@@ -198,9 +198,9 @@
 
   /* ---- соответствие «термин — определение» (балл, если все пары верны) ---- */
   T.match = {
-    wantsSide: function (t, pick) { return !!pick(t.leftHtml) || !!pick(t.xlv); },
+    wantsSide: function (t, pick) { return !!pick(t.leftHtml) || !!pick(t.xlv) || Array.isArray(pick(t.code)); },
     render: function (t, w, ctx) {
-      if (ctx.pick(t.xlv)) codeBlock(t, w, ctx);
+      if (ctx.pick(t.xlv) || ctx.pick(t.code)) codeBlock(t, w, ctx);
       var lh = ctx.pick(t.leftHtml); if (lh) { if (ctx.side) { var sd = ctx.side(); sd.classList.add('pyside'); sd.insertAdjacentHTML('beforeend', '<div class="leftbox">' + lh + '</div>'); } else w.insertAdjacentHTML('beforeend', lh); }
       var L = ctx.pick(t.left), R = ctx.pick(t.right), inst = { sels: [] }, box = ctx.el('div', '', '');
       box.style.cssText = 'display:grid;grid-template-columns:' + (t.rightW ? 'minmax(0,1fr) ' + t.rightW + 'px' : 'minmax(120px,auto) 1fr') + ';gap:8px 12px;align-items:center';

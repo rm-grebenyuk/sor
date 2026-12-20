@@ -381,6 +381,23 @@ body.remote .sgcols,body.remote .sgcols.sg3{grid-template-columns:minmax(0,1fr);
 body.remote .sorinfo.sorgate{padding:14px 12px}
 body.remote .sgnums{flex-wrap:wrap}
 }
+/* код Python на телефоне/планшете: окно редактора по высоте кода (в «удалённом» режиме колонка не растягивается), строки не переносятся — горизонтальная прокрутка внутри окна */
+body.remote .idlew,body.remote .ref .idlew,body.remote .ref>.side>.idlew{flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0}
+body.remote .idlew .ebody{flex:0 0 auto;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+body.remote .idlew .ebody.rows>.ln,body.remote .idlew .ebody>.ln{white-space:pre;overflow-wrap:normal}
+body.remote .idlew .ebody.rows,body.remote .idlew .ebody{grid-template-columns:auto minmax(max-content,1fr);justify-content:start}
+body.remote .idlew .ebody>.gf{display:none}
+body.remote .idlew .ebody>.ln:has(.gap){white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:560px){body.remote .idlew .ebody.rows:has(.gap){grid-template-columns:auto minmax(0,1fr)}}
+body.remote .pyw,body.remote .pyw.one,body.remote .pyw.stack{display:flex;flex-direction:column;flex:0 0 auto;min-height:0}
+body.remote .parsons{display:flex;flex-direction:column;flex:0 0 auto;gap:12px}
+body.remote .parsons .pool{flex:0 0 auto!important;overflow:visible}
+body.remote .parsons .pcol{min-height:0}
+body.remote .parsons .pcol>div[style*="flex:1"]{flex:0 0 auto!important}
+body.remote .parsons .pcol .idlew{min-height:120px}
+body.remote .pyctl{flex-wrap:wrap}
+body.remote .parsons .pl{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14px}
+@media (max-width:420px){body.remote .parsons .pl,body.remote .idlew .ebody{font-size:13px}}
 @media (max-width:560px){body.remote .stepbox .opts{grid-template-columns:minmax(0,1fr)!important;gap:8px}body.remote .stepbox .opt{min-height:44px;font-size:15.5px}}
 </style>
 <script>
@@ -615,7 +632,7 @@ var CMU = (function () {
       if (L.css) document.head.insertAdjacentHTML('beforeend', '<style>' + L.css + '</style>');   /* оформление урока (например, СОР по 3D в стиле SketchUp) */
       L.stages.forEach(function (st) { if (st.max == null) st.max = st.tasks.reduce(function (a, t) { return a + (((api.types[t.type] || {}).static || (api.types[t.type] || {}).free || t.bonus) ? 0 : (t.pts || 1)); }, 0); });
       S.pts = L.stages.map(function () { return null; }); S.ans = L.stages.map(function () { return ''; }); S.snap = L.stages.map(function () { return null; }); S.bonus = L.stages.map(function () { return 0; });
-      if (L.stages.some(function (st) { return st.tasks.some(function (t) { return (api.types[t.type] || {}).py; }); }) && CMU.py) CMU.py.start();
+      if (L.stages.some(function (st) { return st.tasks.some(function (t) { return (api.types[t.type] || {}).py && !t.noPy && !(t.perGap && !t.runnable); }); }) && CMU.py) CMU.py.start();
       document.title = L.title + ' · Цифровой маршрут урока';
       $('ltitle').innerHTML = '<b>' + esc(L.topic) + '</b> · ' + L.grade + ' класс';
       $('eyebrow').textContent = 'Маршрутный лист · ' + L.grade + ' класс' + (L.lessonNo ? ' · урок ' + L.lessonNo + (L.lessonsInTopic ? ' из ' + L.lessonsInTopic : '') : '');
