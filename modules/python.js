@@ -37,6 +37,10 @@
     '.idlew .ta::selection{background:#c3d7f5;color:transparent}',
     '.idlew .sb{flex:none;display:flex;justify-content:flex-end;gap:14px;font-size:11px;color:#333;background:#f0f0f0;border-top:1px solid #e0e0e0;padding:2px 12px}',
     '.idlew.ro .ebody{font-size:14.5px}',
+    '.gapph{display:inline-block;padding:0 6px;margin:0 2px;border-radius:6px;background:#eef0ff;color:#4338ca;font-weight:700}',
+    '.gapbox{display:flex;flex-direction:column;gap:10px;margin-top:12px}.gaprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gaprow>span{font-weight:700;color:#3730a3;min-width:110px}',
+    '.gaprow .gapin{flex:1 1 220px;min-width:0;width:auto!important;height:44px;border:1.5px solid #c7cbe0;border-radius:10px;padding:0 12px;font:16px Consolas,"Courier New",monospace;background:#fff;color:#1f2937}.gaprow .gapin:focus{outline:none;border-color:#4338ca;box-shadow:0 0 0 3px #e0e7ff}',
+    '.gaprow .gapin.good{border-color:#10b981;background:#ecfdf5}.gaprow .gapin.bad{border-color:#ef4444;background:#fef2f2}',
     '.idlew .sb{flex-direction:row;align-items:center;min-width:0}',
     '.py-k{color:#ff7700}.py-b{color:#900090}.py-s{color:#00aa00}.py-c{color:#dd0000}.py-d{color:#0000ff}.py-bl{background:#fff1a8;outline:1px dashed #d9a400}',
     '.idlew.sh .ebody{display:block;padding:4px 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}',
@@ -345,13 +349,27 @@
   CMU.py = { hl: hl, view: view, editor: editor, shell: shell, start: start, run: run, testRun: testRun, state: function () { return state; }, errors: function () { return errs.slice(); } };
 
   /* ---------- общий каркас задания с кодом ---------- */
-  function explain(r, src) {
+  function explain(r, src, bare) {
     if (!r) return 'Python не загрузился (нет связи). Работу всё равно можно сдать — она проверится по коду.';
-    var x = '';
+    var x = ''; if (bare) return x;
     if (src.indexOf('___') >= 0) x = 'В коде остался пропуск ___ — замените его.';
     else if (r.err && r.err.indexOf('RecursionError') >= 0) x = 'Бесконечная рекурсия: проверьте базовый случай и то, что данные уменьшаются (s[1:], nums[1:]).';
     return x;
   }
+  /* F5 и Ctrl+F5 — запуск кода видимого задания (как в IDLE), а не перезагрузка страницы */
+  var RUNS = [];
+  function regRun(el, go) {
+    RUNS.push({ el: el, go: go });
+    if (RUNS.length > 1) return;
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'F5' || e.defaultPrevented) return;
+      var vis = RUNS.filter(function (x) { return x.el.isConnected && x.el.offsetParent !== null; });
+      if (!vis.length) return;
+      e.preventDefault(); vis[0].go();
+    });
+  }
+  function home(t) { return !!(t.bare && window.CMU_CONFIG && CMU_CONFIG.REMOTE_LESSON); }
+  function runLabel(t) { return t.bare ? '▶ Запустить (Ctrl + F5)' : '▶ Запустить (F5)'; }
   /* окно с кодом + окно Shell + кнопки; getSrc — откуда брать код при запуске */
   function codeShell(t, w, ctx, mainEl, getSrc, onSaved) {
     var file = ctx.pick(t.file) || ((ctx.pick(t.fn) || 'main') + '.py'), sh = shell(), left = t._side, wrap = ctx.el('div', 'pyw' + (left ? ' one' : ''));
@@ -360,9 +378,9 @@
       var src = getSrc(); if (onSaved) onSaved();
       sh.restart(file);
       if (CMU.py.state() !== 'ready') sh.wait('Подготовка Python… первый раз 5–15 секунд');
-      return run(src, USER_DIR + file).then(function (r) { sh.result(r, explain(r, src)); return r; });
+      return run(src, USER_DIR + file).then(function (r) { sh.result(r, explain(r, src, t.bare)); return r; });
     }
-    var ctl = ctx.el('div', 'pyctl'), rb = ctx.el('button', 'pill', '▶ Запустить (F5)'); rb.type = 'button'; rb.onclick = go; ctl.appendChild(rb);
+    var ctl = ctx.el('div', 'pyctl'), rb = ctx.el('button', 'pill', runLabel(t)); rb.type = 'button'; rb.onclick = go; ctl.appendChild(rb); regRun(w, go);
     if (ctx.pick(t.model)) { /* образец — во всплывающем окне по центру */
       var mb = ctx.el('button', 'pill gh', 'Показать образец'); mb.type = 'button'; ctl.appendChild(mb);
       mb.onclick = function () { modal('Образец', view(ctx.pick(t.model), ctx.pick(t.modelFile) || 'образец.py')); };
@@ -502,7 +520,7 @@
       left.innerHTML = '<div class="lbl">Строки</div>'; var pool = ctx.el('div', 'pool'); left.appendChild(pool);
       right.innerHTML = '<div class="lbl">' + (t.prog ? 'Ваша программа' : 'Ваша функция') + '</div>';
       var holder = ctx.el('div', ''); holder.style.cssText = 'flex:1;min-height:0;display:flex;flex-direction:column'; right.appendChild(holder);
-      var sh = shell(); if (t.noRun) {} else if (t._side) t._side.appendChild(sh.el); else { sh.el.style.flex = '0 0 130px'; sh.el.style.marginTop = '6px'; right.appendChild(sh.el); } pool.style.flex = '1 1 0';
+      var noRun = t.noRun || home(t), sh = shell(); if (noRun) {} else if (t._side) t._side.appendChild(sh.el); else { sh.el.style.flex = '0 0 130px'; sh.el.style.marginTop = '6px'; right.appendChild(sh.el); } pool.style.flex = '1 1 0';
       grid.appendChild(left); grid.appendChild(right); w.appendChild(grid);
       var pre = ctx.pick(t.prefix);
       function src() { return (pre ? pre.join('\n') + '\n' : '') + inst.picked.map(function (i) { return POOL[i]; }).join('\n') + '\n\n' + [].concat(call).join('\n'); }
@@ -517,10 +535,10 @@
         holder.innerHTML = ''; var body = inst.picked.map(function (i) { return POOL[i]; }).concat(['', ].concat([].concat(call))); var v = view(inst.picked.length ? body : ['# нажимайте строки по порядку'], ctx.pick(t.file) || fn + '.py'); v.style.flex = '1'; holder.appendChild(v);
       }
       draw(); inst.draw = draw;
-      var ctl = ctx.el('div', 'pyctl'), ub = ctx.el('button', 'pill gh', '↶ Убрать последнюю'), rb = ctx.el('button', 'pill', '▶ Запустить (F5)'); ub.type = rb.type = 'button';
+      var ctl = ctx.el('div', 'pyctl'), ub = ctx.el('button', 'pill gh', '↶ Убрать последнюю'), rb = ctx.el('button', 'pill', runLabel(t)); ub.type = rb.type = 'button';
       ub.onclick = function () { if (!inst.locked) { inst.picked.pop(); draw(); } };
-      rb.onclick = function () { var s = src(); sh.restart(fn + '.py'); if (CMU.py.state() !== 'ready') sh.wait('Подготовка Python… первый раз 5–15 секунд'); run(s, USER_DIR + fn + '.py').then(function (r) { sh.result(r, explain(r, s)); }); };
-      ctl.appendChild(ub); if (!t.noRun) ctl.appendChild(rb);
+      rb.onclick = function () { var s = src(); sh.restart(fn + '.py'); if (CMU.py.state() !== 'ready') sh.wait('Подготовка Python… первый раз 5–15 секунд'); run(s, USER_DIR + fn + '.py').then(function (r) { sh.result(r, explain(r, s, t.bare)); }); };
+      ctl.appendChild(ub); if (!noRun) { ctl.appendChild(rb); regRun(w, rb.onclick); }
       if (t.out != null) ctl.appendChild(ctx.el('span', 'note', 'Должно быть: <code>' + esc(ctx.pick(t.out)) + '</code>'));
       if (!t._side) { ctl.style.marginTop = 'auto'; left.appendChild(ctl); } else w.appendChild(ctl);
       if (t.hint) { var hb = ctx.el('button', 'pill gh' + (t.hintOop ? ' oopOnly' : ''), 'Подсказка'), hn = ctx.el('div', 'pyhint', ctx.pick(t.hint)); hb.type = 'button'; hb.onclick = function () { hn.classList.toggle('on'); }; if (t.hintOop) hb.classList.toggle('hidden', !ctx.oop()); ctl.appendChild(hb); w.appendChild(hn); }
@@ -555,12 +573,17 @@
       if (!t.codeLeft) modelSide(t, ctx, w);
       var win = frame(etitle(file), EMENU), b = document.createElement('div'); b.className = 'ebody';
       b.classList.add('rows'); b.style.gridTemplateRows = 'repeat(' + code.length + ', auto) 1fr';
-      b.innerHTML = code.map(function (l, i) { return '<div class="gn">' + (i + 1) + '</div><div class="ln">' + (l.split(/(⟦\d⟧)/).map(function (part) { var m = part.match(/^⟦(\d)⟧$/); return m ? '<input class="gap" data-g="' + m[1] + '" autocomplete="off" spellcheck="false" placeholder="?">' : hl(part); }).join('') || ' ') + '</div>'; }).join('') + '<div class="gn gf"></div><div class="ln gf"></div>';
+      var atHome = home(t), gb = b;
+      b.innerHTML = code.map(function (l, i) { return '<div class="gn">' + (i + 1) + '</div><div class="ln">' + (l.split(/(⟦\d⟧)/).map(function (part) { var m = part.match(/^⟦(\d)⟧$/); return m ? (atHome ? '<span class="gapph">[ ' + m[1] + ' ]</span>' : '<input class="gap" data-g="' + m[1] + '" autocomplete="off" spellcheck="false" placeholder="?">') : hl(part); }).join('') || ' ') + '</div>'; }).join('') + '<div class="gn gf"></div><div class="ln gf"></div>';
+      if (atHome) {
+        var nG = (code.join('\n').match(/⟦\d⟧/g) || []).length; gb = ctx.el('div', 'gapbox');
+        for (var gi = 1; gi <= nG; gi++) gb.insertAdjacentHTML('beforeend', '<label class="gaprow"><span>Пропуск [ ' + gi + ' ]</span><input class="gap gapin" data-g="' + gi + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ответ"></label>');
+      }
       win.appendChild(b); var sb = document.createElement('div'); sb.className = 'sb'; sb.innerHTML = '<span>Ln: 1</span><span>Col: 0</span>'; win.appendChild(sb);
       b.addEventListener('input', function (e) { if (e.target.classList.contains('gap')) e.target.style.width = Math.max(4, e.target.value.length + 2) + 'ch'; });
-      inst.gaps = function () { return Array.prototype.slice.call(b.querySelectorAll('.gap')); };
+      inst.gaps = function () { return Array.prototype.slice.call(gb.querySelectorAll('.gap')); };
       var pre = ctx.pick(t.prefix);
-      inst.src = function () { return (pre ? pre.join('\n') + '\n' : '') + code.map(function (l) { return l.replace(/⟦(\d)⟧/g, function (_, k) { var v = b.querySelector('.gap[data-g="' + k + '"]'); return v && v.value.trim() ? v.value.trim() : '___'; }); }).join('\n'); };
+      inst.src = function () { return (pre ? pre.join('\n') + '\n' : '') + code.map(function (l) { return l.replace(/⟦(\d)⟧/g, function (_, k) { var v = gb.querySelector('.gap[data-g="' + k + '"]'); return v && v.value.trim() ? v.value.trim() : '___'; }); }).join('\n'); };
       /* codeLeft — длинный код: редактор с пропусками на всю высоту слева, справа — «уже есть в программе» и Shell */
       if (t.codeLeft && ctx.side && !(t.perGap && !t.runnable)) {
         var sd = ctx.side(); sd.classList.add('pyside'); sd.appendChild(win);
@@ -570,13 +593,14 @@
           inst.cs = codeShell({ file: t.file, fn: t.fn, hint: t.hint, model: t.model }, w, ctx, pvw, inst.src);
           var pw = w.querySelector('.pyw'); if (pw) { if (pre) pw.classList.add('stack'); else { pvw.remove(); pw.classList.add('one'); } }
         }
-      } else if (t.perGap && !t.runnable) { var one = ctx.el('div', 'pyw one'); one.appendChild(win); w.appendChild(one); inst.cs = { res: ctx.el('div', 'pyres') }; w.appendChild(inst.cs.res); }
+      } else if (atHome) { var oneH = ctx.el('div', 'pyw one'); oneH.appendChild(win); w.appendChild(oneH); w.appendChild(gb); inst.cs = { res: ctx.el('div', 'pyres') }; w.appendChild(inst.cs.res); }
+      else if (t.perGap && !t.runnable) { var one = ctx.el('div', 'pyw one'); one.appendChild(win); w.appendChild(one); inst.cs = { res: ctx.el('div', 'pyres') }; w.appendChild(inst.cs.res); }
       else inst.cs = codeShell(t, w, ctx, win, inst.src);
       inst.empty = function () { return inst.gaps().some(function (g) { return !g.value.trim(); }); };
-      inst.lock = function () { inst.gaps().forEach(function (g) { g.disabled = true; g.style.width = Math.max(4, g.value.length + 2) + 'ch'; }); };
+      inst.lock = function () { inst.gaps().forEach(function (g) { g.disabled = true; if (!atHome) g.style.width = Math.max(4, g.value.length + 2) + 'ch'; }); };
       return inst;
     },
-    solve: function (t, inst, ctx) { var acc = ctx.pick(t.acc); inst.gaps().forEach(function (g) { g.value = acc[+g.dataset.g - 1][0]; g.style.width = Math.max(4, g.value.length + 2) + 'ch'; }); },
+    solve: function (t, inst, ctx) { var acc = ctx.pick(t.acc); inst.gaps().forEach(function (g) { g.value = acc[+g.dataset.g - 1][0]; if (!g.classList.contains('gapin')) g.style.width = Math.max(4, g.value.length + 2) + 'ch'; }); },
     grade: function (t, inst, ctx) {
       var acc = ctx.pick(t.acc), max = t.pts || 2, s = inst.src();
       /* alt — другие верные наборы ответов (напр. сортировка в обратную сторону); засчитывается набор с наибольшим числом совпадений */

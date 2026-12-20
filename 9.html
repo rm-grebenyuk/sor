@@ -632,7 +632,7 @@ var CMU = (function () {
       if (L.css) document.head.insertAdjacentHTML('beforeend', '<style>' + L.css + '</style>');   /* оформление урока (например, СОР по 3D в стиле SketchUp) */
       L.stages.forEach(function (st) { if (st.max == null) st.max = st.tasks.reduce(function (a, t) { return a + (((api.types[t.type] || {}).static || (api.types[t.type] || {}).free || t.bonus) ? 0 : (t.pts || 1)); }, 0); });
       S.pts = L.stages.map(function () { return null; }); S.ans = L.stages.map(function () { return ''; }); S.snap = L.stages.map(function () { return null; }); S.bonus = L.stages.map(function () { return 0; });
-      if (L.stages.some(function (st) { return st.tasks.some(function (t) { return (api.types[t.type] || {}).py && !t.noPy && !(t.perGap && !t.runnable); }); }) && CMU.py) CMU.py.start();
+      if (L.stages.some(function (st) { return st.tasks.some(function (t) { return (api.types[t.type] || {}).py && !t.noRun && !(t.perGap && !t.runnable) && !(t.bare && REMOTE); }); }) && CMU.py) CMU.py.start();
       document.title = L.title + ' · Цифровой маршрут урока';
       $('ltitle').innerHTML = '<b>' + esc(L.topic) + '</b> · ' + L.grade + ' класс';
       $('eyebrow').textContent = 'Маршрутный лист · ' + L.grade + ' класс' + (L.lessonNo ? ' · урок ' + L.lessonNo + (L.lessonsInTopic ? ' из ' + L.lessonsInTopic : '') : '');
