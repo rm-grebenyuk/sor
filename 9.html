@@ -371,6 +371,29 @@ body.sorOn .sorwrap .ref .side{padding:0;border:0;background:none}body.sorOn .st
 .peekb .pyw{display:block!important}.peekb .parsons{min-height:0}
 .peekb .idlew{height:auto!important;max-height:none!important;flex:0 0 auto!important}.peekb .idlew .ebody{flex:0 0 auto}
 @media (max-width:760px){.peekg.two{grid-template-columns:minmax(0,1fr)}.peekov{padding:8px}.peekb{padding:12px}}
+/* СОР/СОЧ: окна кода по размеру кода, без растягивания на весь экран */
+.sorwrap .split.fitcode{grid-template-rows:auto;align-content:start;align-items:start}
+.sorwrap .split.fitcode>.ref,.sorwrap .split.fitcode>.ref>.side{height:auto!important;flex:0 0 auto}
+.sorwrap .split.fitcode>.ref>.side{display:flex;flex-direction:column}
+.sorwrap .split.fitcode>.ref .idlew{flex:1 1 auto!important;height:auto!important}
+.sorwrap .split.fitcode>.ref .idlew .ebody{flex:1 1 auto}
+.sorwrap .stepbox>.task.step.py{flex:0 0 auto}
+.sorwrap .split.fitpy .stepbox,.sorwrap .split.fitpy .stepcol{flex:0 0 auto;height:auto}
+.sorwrap .split.fitpy{grid-template-rows:auto;align-content:start}
+.sorwrap .task.step.py .pyw{flex:0 0 auto;align-items:stretch}
+.sorwrap .task.step.py .pyw .idlew{height:auto!important;min-height:170px}
+.sorwrap .task.step.py .pyw .idlew .ebody{flex:1 1 auto}
+.sorwrap .task.step.py .parsons{flex:0 0 auto}
+.sorwrap .task.step.py .parsons .pool{flex:0 0 auto!important}
+.sorwrap .task.step.py .parsons .pcol>div[style*="flex:1"]{flex:0 0 auto!important}
+.sorwrap .task.step.py .parsons .pcol .idlew{min-height:0;height:auto!important}
+.sorwrap .task.step.py .parsons .pcol .idlew:not(.sh){min-height:calc(var(--plines,9) * 18.5px + 58px)}
+.sorwrap .task.step.py .parsons .idlew.sh{flex:0 0 auto!important;height:92px!important}
+.sorwrap .task.step.py .parsons .pool .pl{padding:3px 10px}
+.sorwrap .task.step.py .parsons .pool{gap:3px!important}
+/* номера вариантов ответа */
+.opt .onum{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 4px;margin-right:10px;border-radius:999px;background:#eef0ff;color:#4338ca;font:700 13px 'Segoe UI Variable','Segoe UI',system-ui,sans-serif;flex:0 0 auto;vertical-align:middle}
+.opt.sel .onum{background:#4338ca;color:#fff}.opt.right .onum{background:#10b981;color:#fff}.opt.wrong .onum{background:#ef4444;color:#fff}
 /* две программы для сравнения: окна друг под другом с подписями */
 .codes2{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:16px;margin:6px 0 8px}
 .codes2 .codecol{display:flex;flex-direction:column;min-width:0}
@@ -423,6 +446,7 @@ body.remote .idlew .ebody.rows>.ln,body.remote .idlew .ebody>.ln{white-space:pre
 body.remote .idlew .ebody.rows,body.remote .idlew .ebody{grid-template-columns:auto minmax(max-content,1fr);justify-content:start}
 body.remote .idlew .ebody>.gf{display:none}
 body.remote .idlew .ebody>.ln:has(.gap){white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:700px){body.remote .idlew .ebody.rows,body.remote .idlew .ebody{grid-template-columns:auto minmax(0,1fr)!important}body.remote .idlew .ebody .ln{white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word;min-width:0;padding-left:calc(8px + 2ch)!important;text-indent:-2ch}}
 @media (max-width:560px){body.remote .idlew .ebody.rows:has(.gap){grid-template-columns:auto minmax(0,1fr)}}
 body.remote .pyw,body.remote .pyw.one,body.remote .pyw.stack{display:flex;flex-direction:column;flex:0 0 auto;min-height:0}
 body.remote .parsons{display:flex;flex-direction:column;flex:0 0 auto;gap:12px}
@@ -764,6 +788,18 @@ var CMU = (function () {
     var sfoot = $('sb' + i).parentNode, sp = el('span', 'sfsp'); sf.insertBefore(sp, nx); sf.insertBefore($('sm' + i), nx); sf.appendChild($('sb' + i)); sfoot.classList.add('hidden');
     showStep(i, 0);
   }
+  /* СОР/СОЧ: окно кода слева — по размеру кода и вровень с карточкой вопроса справа (если код длиннее — по коду) */
+  function fitCode(st, k) {
+    if (!st.sor || !st._split || REMOTE) return;
+    var side = null; st._body.querySelectorAll('.ref .side').forEach(function (d) { if (!d.classList.contains('scr-off') && d.dataset.for === st._steps[k].id) side = d; });
+    var code = !!(side && side.querySelector('.idlew') && !side.querySelector('.pygraph,.picbox,.xlvbox'));
+    st._split.classList.toggle('fitcode', code);
+    st._split.classList.toggle('fitpy', !!(st._steps[k] && st._steps[k].classList.contains('py')));
+    if (!code) return;
+    side.style.minHeight = '';
+    requestAnimationFrame(function () { var card = st._steps[k]; if (card && side) side.style.minHeight = Math.round(card.getBoundingClientRect().height) + 'px'; });
+  }
+  window.addEventListener('resize', function () { (api.L && api.L.stages || []).forEach(function (st) { if (st.sor && st._steps && st._steps.length) fitCode(st, st._step || 0); }); });
   function showStep(i, k) {
     var st = api.L.stages[i], n = st._steps.length; if (!n) return;
     k = Math.max(0, Math.min(n - 1, k)); st._step = k;
@@ -773,6 +809,7 @@ var CMU = (function () {
     if (st._split && st._ref.parentNode) st._split.classList.toggle('noref', !st._hasStatic && !hasSide);
     if (st._ref.parentNode) st._ref.classList.toggle('scr-off', !st._hasStatic && !hasSide);
     st._ref.classList.toggle('hasside', hasSide);
+    fitCode(st, k);
     st._nav.querySelectorAll('span').forEach(function (p, j) {
       var w = st._steps[j]; p.className = (j === k ? 'cur ' : '') + (w.classList.contains('ok') ? 'ok' : w.classList.contains('bad') ? 'bad' : '');
     });

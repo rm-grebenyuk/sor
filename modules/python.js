@@ -37,7 +37,7 @@
     '.idlew .ta::selection{background:#c3d7f5;color:transparent}',
     '.idlew .sb{flex:none;display:flex;justify-content:flex-end;gap:14px;font-size:11px;color:#333;background:#f0f0f0;border-top:1px solid #e0e0e0;padding:2px 12px}',
     '.idlew.ro .ebody{font-size:14.5px}',
-    '.gapph{display:inline-block;padding:0 6px;margin:0 2px;border-radius:6px;background:#eef0ff;color:#4338ca;font-weight:700}',
+    '.gapph{display:inline-block;padding:0 6px;margin:0 6px;border-radius:6px;background:#eef0ff;color:#4338ca;font-weight:700}',
     '.gapbox{display:flex;flex-direction:column;gap:10px;margin-top:12px}.gaprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gaprow>span{font-weight:700;color:#3730a3;min-width:110px}',
     '.gaprow .gapin{flex:1 1 220px;min-width:0;width:auto!important;height:44px;border:1.5px solid #c7cbe0;border-radius:10px;padding:0 12px;font:16px Consolas,"Courier New",monospace;background:#fff;color:#1f2937}.gaprow .gapin:focus{outline:none;border-color:#4338ca;box-shadow:0 0 0 3px #e0e7ff}',
     '.gaprow .gapin.good{border-color:#10b981;background:#ecfdf5}.gaprow .gapin.bad{border-color:#ef4444;background:#fef2f2}',
@@ -222,14 +222,14 @@
   var BANNER = 'Python ' + VER + ' (tags/v3.12.1:2305ca5, Dec  7 2023, 22:03:25) [MSC v.1937 64 bit (AMD64)] on win32\nType "help", "copyright", "credits" or "license()" for more information.\n';
   function shell() {
     var w = frame('IDLE Shell ' + VER, SMENU, 'sh'), b = document.createElement('div'); b.className = 'ebody';
-    b.innerHTML = '<span class="p">' + esc(BANNER) + '&gt;&gt;&gt; </span>'; w.appendChild(b);
-    var sb = document.createElement('div'); sb.className = 'sb'; sb.innerHTML = '<span>Ln: 3</span><span>Col: 0</span>'; w.appendChild(sb);
+    /* в окне Shell — только результат работы программы: без приветствия Python, «RESTART» и «>>>» */
+    b.innerHTML = ''; w.appendChild(b);
+    var sb = document.createElement('div'); sb.className = 'sb'; sb.innerHTML = '<span>Ln: 1</span><span>Col: 0</span>'; w.appendChild(sb);
     var cur = null;
     return {
       el: w,
       restart: function (file) {
-        b.insertAdjacentHTML('beforeend', '<span class="p">\n= RESTART: ' + esc(USER_DIR + file) + '\n</span>');
-        cur = document.createElement('span'); b.appendChild(cur); b.scrollTop = b.scrollHeight;
+        b.innerHTML = ''; cur = document.createElement('span'); b.appendChild(cur); b.scrollTop = 0;
       },
       wait: function (t) { if (cur) cur.innerHTML = '<span class="n">' + esc(t) + '</span>'; b.scrollTop = b.scrollHeight; },
       result: function (r, extra) {
@@ -237,7 +237,7 @@
         var h = '';
         if (r) { if (r.out) h += '<span class="o">' + esc(r.out) + '</span>'; if (r.err) h += '<span class="e">' + esc(r.err.replace(/\n?$/, '\n')) + '</span>'; }
         if (extra) h += '<span class="e">' + esc(extra) + '\n</span>';
-        cur.innerHTML = h; b.insertAdjacentHTML('beforeend', '<span class="p">&gt;&gt;&gt; </span>'); cur = null;
+        cur.innerHTML = h || '<span class="n">(программа ничего не вывела)</span>'; cur = null;
         b.scrollTop = b.scrollHeight;
       }
     };
@@ -521,6 +521,7 @@
       right.innerHTML = '<div class="lbl">' + (t.prog ? 'Ваша программа' : 'Ваша функция') + '</div>';
       var holder = ctx.el('div', ''); holder.style.cssText = 'flex:1;min-height:0;display:flex;flex-direction:column'; right.appendChild(holder);
       var noRun = t.noRun || home(t), sh = shell(); if (noRun) {} else if (t._side) t._side.appendChild(sh.el); else { sh.el.style.flex = '0 0 130px'; sh.el.style.marginTop = '6px'; right.appendChild(sh.el); } pool.style.flex = '1 1 0';
+      grid.style.setProperty('--plines', lines.length + [].concat(call).filter(String).length + 1);
       grid.appendChild(left); grid.appendChild(right); w.appendChild(grid);
       var pre = ctx.pick(t.prefix);
       function src() { return (pre ? pre.join('\n') + '\n' : '') + inst.picked.map(function (i) { return POOL[i]; }).join('\n') + '\n\n' + [].concat(call).join('\n'); }

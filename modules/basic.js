@@ -33,7 +33,7 @@
     var box = ctx.el('div', 'opts' + (o.some(function (x) { return String(x).replace(/<[^>]+>/g, '').length > 44; }) ? ' long' : '')), n = o.length, rot = t.noShuffle ? 0 : (t._rot || 0) % n;
     o.forEach(function (x0, jj) {
       var j = (jj + rot) % n, x = o[j];
-      var b = ctx.el('span', 'opt' + (ctx.pick(t.mono) ? ' mono' : ''), x); b.dataset.j = j;
+      var b = ctx.el('span', 'opt' + (ctx.pick(t.mono) ? ' mono' : ''), (t.noOptNum ? '' : '<span class="onum">' + (jj + 1) + '</span>') + x); b.dataset.j = j;
       b.onclick = function () { if (inst.locked) return; inst.sel = j; box.querySelectorAll('.opt').forEach(function (n) { n.classList.toggle('sel', +n.dataset.j === j); }); };
       box.appendChild(b);
     });
@@ -244,8 +244,8 @@
       var rot = t.noShuffle ? 0 : (t._rot || 0) % O.length; ord = ord.map(function (_, jj) { return (jj + rot) % O.length; });
       var inst = { on: [] }, note = ctx.el('div', 'qsub', 'Выберите ' + n + ' ' + (n < 5 ? 'верных ответа' : 'верных ответов') + '.'), box = ctx.el('div', 'opts' + (O.some(function (x) { return String(x).replace(/<[^>]+>/g, '').length > 44; }) ? ' long' : ''));
       var qt0 = w.querySelector('.qt'); if (qt0) qt0.appendChild(note); else w.appendChild(note);
-      ord.forEach(function (j) {
-        var b = ctx.el('span', 'opt mopt' + (ctx.pick(t.mono) ? ' mono' : ''), O[j]); b.dataset.j = j;
+      ord.forEach(function (j, jj) {
+        var b = ctx.el('span', 'opt mopt' + (ctx.pick(t.mono) ? ' mono' : ''), (t.noOptNum ? '' : '<span class="onum">' + (jj + 1) + '</span>') + O[j]); b.dataset.j = j;
         b.onclick = function () {
           if (inst.locked) return; var k = inst.on.indexOf(j);
           if (k >= 0) inst.on.splice(k, 1); else { if (inst.on.length >= n) return; inst.on.push(j); }
